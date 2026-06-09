@@ -1,0 +1,2587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Champion's Saga — Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#14110c;--bg2:#1c1812;--panel:#211c15;--panel2:#272118;
+  --ink:#f3ead6;--ink-dim:#b6a988;--line:#3a3122;--line2:#4a3f2b;
+  --accent:#e8b53d;--accent2:#d8642f;--good:#7cc15a;--bad:#d4543e;
+  --t-Normal:#b9b48a;--t-Fire:#f08030;--t-Water:#6890f0;--t-Grass:#78c850;
+  --t-Electric:#f8d030;--t-Ice:#98d8d8;--t-Fighting:#c03028;--t-Poison:#a040a0;
+  --t-Ground:#e0c068;--t-Flying:#a890f0;--t-Psychic:#f85888;--t-Bug:#a8b820;
+  --t-Rock:#b8a038;--t-Ghost:#705898;--t-Dragon:#7038f8;
+  --mono:'JetBrains Mono',monospace;--disp:'Bricolage Grotesque',sans-serif;--body:'Hanken Grotesk',sans-serif;
+  --wild:#78c850;--gym:#e8b53d;--rocket:#d4543e;--pvp:#f85888;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1200px 600px at 80% -10%,rgba(232,181,61,.07),transparent 60%),linear-gradient(var(--bg),var(--bg2));background-attachment:fixed;color:var(--ink);font-family:var(--body);line-height:1.5;padding:24px 16px 60px;min-height:100vh;}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.28;z-index:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;mask:radial-gradient(900px 500px at 50% 0%,#000,transparent 75%);}
+.wrap{max-width:920px;margin:0 auto;position:relative;z-index:1}
+.screen{display:none;animation:fadeUp .22s ease both}
+.screen.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+header{margin-bottom:18px;border-bottom:1px solid var(--line2);padding-bottom:12px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+h1{font-family:var(--disp);font-weight:800;font-size:clamp(22px,4.5vw,36px);letter-spacing:-.02em}
+.sub{color:var(--ink-dim);margin-top:6px;font-size:13px;max-width:64ch}
+.phase-notice{font-family:var(--mono);font-size:11px;color:var(--accent2);border:1px dashed var(--accent2);border-radius:8px;padding:8px 12px;margin-bottom:18px}
+.card{background:linear-gradient(var(--panel),var(--panel2));border:1px solid var(--line2);border-radius:14px;padding:16px;box-shadow:0 10px 28px -18px rgba(0,0,0,.8);margin-bottom:12px}
+.card-title{font-family:var(--disp);font-weight:600;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.grid2{grid-template-columns:1fr}}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.between{justify-content:space-between}
+input,select{font-family:var(--mono);background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:7px;padding:7px 10px;font-size:13px;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim);display:block;margin-bottom:5px}
+.field{margin-bottom:14px}
+.btn{font-family:var(--disp);font-weight:700;letter-spacing:.02em;background:var(--accent);color:#1a160f;border:none;border-radius:9px;padding:10px 18px;cursor:pointer;transition:.15s;font-size:14px;display:inline-block}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;filter:none}
+.btn-ghost{background:transparent;color:var(--ink-dim);border:1px solid var(--line2);padding:8px 14px}
+.btn-ghost:hover:not(:disabled){border-color:var(--ink-dim);color:var(--ink)}
+.btn-sm{font-size:11px;padding:5px 10px}
+.type-chip{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:999px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);white-space:nowrap}
+.badge-pill{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid;display:inline-flex;align-items:center;gap:4px}
+.hpbar{height:10px;background:var(--bg);border:1px solid var(--line2);border-radius:999px;overflow:hidden;margin:5px 0}
+.hpfill{height:100%;border-radius:999px;transition:width .3s}
+.hpnum{font-family:var(--mono);font-size:11px;color:var(--ink-dim)}
+.pips{display:flex;gap:3px;margin:3px 0 8px}
+.pip{width:11px;height:11px;border-radius:3px;background:var(--bg);border:1px solid var(--line2)}
+.pip.on{background:var(--accent);border-color:var(--accent);box-shadow:0 0 5px -1px var(--accent)}
+button.move{font-family:var(--disp);font-weight:600;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:9px;padding:8px 12px;cursor:pointer;transition:.15s;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-bottom:5px}
+button.move:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}
+button.move:disabled{opacity:.35;cursor:not-allowed}
+button.move .meta{font-family:var(--mono);font-size:11px;color:var(--ink-dim);white-space:nowrap}
+.action-btn{width:100%;margin-top:5px;font-size:12px;padding:6px 12px;font-family:var(--disp);font-weight:600;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--ink-dim);cursor:pointer;transition:.15s}
+.action-btn:hover:not(:disabled){border-color:var(--accent2);color:var(--ink)}
+.action-btn:disabled{opacity:.35;cursor:not-allowed}
+.action-btn.danger{color:var(--bad);border-color:var(--bad)}
+.ball-btn{border-color:var(--wild);color:var(--wild);background:rgba(120,200,80,.08);font-weight:700}
+.ball-btn:hover:not(:disabled){background:rgba(120,200,80,.18);border-color:var(--wild);color:var(--wild)}
+.log{font-family:var(--mono);font-size:12px;line-height:1.8;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;height:168px;overflow-y:auto;margin-top:8px}
+.log .crit{color:var(--accent)}.log .miss{color:var(--bad)}.log .ko{color:var(--bad);font-weight:700}.log .good{color:var(--good);font-weight:700}.log .sys{color:var(--ink-dim)}.log .sw{color:var(--pvp)}
+/* Sprites — always show type-colored circle; real sprite overlays if network allows */
+.sprite-circle{border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:800;color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.4);flex-shrink:0;position:relative;overflow:hidden}
+.sprite-circle img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;display:none}
+.poke-header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+/* Bench / switch panel */
+.bench-panel{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+.bench-title{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:7px}
+.bench-mini{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line2);border-radius:8px;margin-bottom:5px;cursor:pointer;transition:.15s;background:var(--bg)}
+.bench-mini:hover:not(.fainted){border-color:var(--accent2)}
+.bench-mini.fainted{opacity:.35;cursor:not-allowed}
+.bench-mini-info{flex:1}
+.bench-mini-name{font-family:var(--disp);font-weight:600;font-size:12px}
+.bench-mini-hp{font-family:var(--mono);font-size:10px;color:var(--ink-dim)}
+.party-dots{display:flex;gap:4px;margin-bottom:6px}
+.pdot{width:10px;height:10px;border-radius:50%;border:1px solid var(--line2);background:var(--good);transition:.2s}
+.pdot.active{border-color:var(--accent);box-shadow:0 0 6px -1px var(--accent)}
+.pdot.fainted{background:var(--bad)}
+.pdot.benched{background:var(--line2)}
+.forced-switch-title{font-family:var(--mono);font-size:11px;color:var(--bad);font-weight:700;border:1px dashed var(--bad);border-radius:7px;padding:7px 10px;margin-bottom:8px}
+/* Player strip, battle types, result — same as before */
+.player-strip{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:10px 14px;margin-bottom:14px;flex-wrap:wrap}
+.player-strip .pname{font-family:var(--disp);font-weight:700;font-size:15px}
+.player-strip .poke-info{font-family:var(--mono);font-size:11px;color:var(--ink-dim)}
+.battle-types{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+@media(min-width:560px){.battle-types{grid-template-columns:repeat(4,1fr)}}
+.type-card{background:var(--bg);border:2px solid var(--line2);border-radius:12px;padding:12px 8px;cursor:pointer;transition:.2s;text-align:center;user-select:none}
+.type-card:hover{border-color:var(--line);transform:translateY(-2px)}
+.type-card.selected{transform:translateY(-2px)}
+.type-card .tc-icon{font-size:22px;margin-bottom:5px}
+.type-card .tc-label{font-family:var(--disp);font-weight:700;font-size:13px}
+.type-card .tc-hint{font-family:var(--mono);font-size:10px;color:var(--ink-dim);margin-top:2px}
+.type-card[data-type="vsWild"].selected{border-color:var(--wild);box-shadow:0 0 16px -6px var(--wild)}
+.type-card[data-type="vsGym"].selected{border-color:var(--gym);box-shadow:0 0 16px -6px var(--gym)}
+.type-card[data-type="vsRocket"].selected{border-color:var(--rocket);box-shadow:0 0 16px -6px var(--rocket)}
+.type-card[data-type="vsPlayer"].selected{border-color:var(--pvp);box-shadow:0 0 16px -6px var(--pvp)}
+.bonus-note{font-family:var(--mono);font-size:11px;color:var(--ink-dim);padding:7px 12px;background:var(--bg);border-radius:7px;margin-top:8px;display:none}
+.bonus-note.show{display:block}
+.ctx-badge{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border-radius:999px;border:1px solid;margin-bottom:12px}
+.combatant-name{font-family:var(--disp);font-weight:700;font-size:16px;margin-bottom:3px}
+.turn-indicator{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--ink-dim);display:inline-block;margin-bottom:10px}
+.turn-indicator.active{color:var(--accent);border-color:var(--accent)}
+.pass-hint{font-family:var(--mono);font-size:11px;color:var(--pvp);margin:6px 0;display:none}
+.result-hero{text-align:center;padding:20px 0 16px}
+.result-hero .result-icon{font-size:44px;margin-bottom:8px}
+.result-hero h2{font-family:var(--disp);font-weight:800;font-size:clamp(22px,5vw,38px);letter-spacing:-.02em}
+.result-hero.win h2{color:var(--good)}
+.result-hero.lose h2{color:var(--bad)}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:14px 0}
+.stat-box{background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:12px;text-align:center}
+.stat-box .sv{font-family:var(--mono);font-weight:700;font-size:20px;color:var(--accent)}
+.stat-box .sk{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim);margin-top:3px}
+.catch-notice{background:rgba(120,200,80,.1);border:1px solid var(--wild);color:var(--wild);border-radius:10px;padding:10px 14px;font-family:var(--mono);font-size:12px;margin:10px 0;display:none}
+.catch-notice.show{display:block}
+.result-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+/* Team manager */
+.budget-section{margin-bottom:14px}
+.budget-label{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim)}
+.budget-pts{font-family:var(--mono);font-size:13px;font-weight:700}
+.budget-bar{height:8px;background:var(--bg);border:1px solid var(--line2);border-radius:999px;overflow:hidden;margin:5px 0 0}
+.budget-fill{height:100%;border-radius:999px;transition:width .3s,background .3s}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.team-slot{background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:10px;transition:.2s;text-align:center}
+.team-slot.active-slot{border-color:var(--accent);box-shadow:0 0 12px -4px var(--accent)}
+.team-slot.empty-slot{border-style:dashed;opacity:.4;display:flex;align-items:center;justify-content:center;min-height:80px;color:var(--ink-dim);font-family:var(--mono);font-size:11px}
+.slot-name{font-family:var(--disp);font-weight:700;font-size:13px;margin:4px 0}
+.slot-meta{font-family:var(--mono);font-size:10px;color:var(--ink-dim);margin:1px 0}
+.active-badge{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:1px 5px;display:inline-block;margin:3px 0}
+.slot-btns{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+.slot-btns button{font-family:var(--mono);font-size:10px;padding:3px 0;border-radius:6px;border:1px solid var(--line2);background:var(--panel);color:var(--ink-dim);cursor:pointer;transition:.15s;width:100%}
+.slot-btns button:hover:not(:disabled){border-color:var(--accent);color:var(--ink)}
+.slot-btns button:disabled{opacity:.35;cursor:not-allowed}
+.box-list{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.box-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+.box-empty{font-family:var(--mono);font-size:11px;color:var(--ink-dim);text-align:center;padding:16px;border:1px dashed var(--line2);border-radius:9px;margin-top:8px}
+.active-preview{background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;margin-bottom:14px;display:flex;align-items:center;gap:12px}
+.poke-sel{width:100%;font-family:var(--disp);font-size:14px;font-weight:600;background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:9px;padding:9px 12px;cursor:pointer}
+.poke-sel:focus{outline:none;border-color:var(--accent)}
+.setup-hero{text-align:center;margin:24px 0 22px}
+.setup-hero h2{font-family:var(--disp);font-weight:800;font-size:clamp(26px,6vw,48px);letter-spacing:-.03em;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.setup-hero .tagline{color:var(--ink-dim);font-size:13px;margin-top:6px}
+.setup-form{max-width:440px;margin:0 auto}
+.badge-sel{display:flex;gap:6px;flex-wrap:wrap}
+.badge-btn{font-family:var(--mono);font-size:12px;padding:5px 10px;border-radius:7px;border:1px solid var(--line2);background:var(--bg);color:var(--ink-dim);cursor:pointer;transition:.15s}
+.badge-btn.sel{background:var(--accent);color:#1a160f;border-color:var(--accent);font-weight:700}
+.tier-btn{font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:6px;border:1px solid var(--line2);background:var(--bg);color:var(--ink-dim);cursor:pointer;margin:2px;transition:.15s}
+.tier-btn:hover{border-color:var(--ink-dim);color:var(--ink)}
+.tier-btn.sel{background:var(--rocket);color:#fff;border-color:var(--rocket)}
+
+/* PHASE 5 — Session & Sync */
+.landing-hero{text-align:center;margin:28px 0 24px}
+.landing-hero h2{font-family:var(--disp);font-weight:800;font-size:clamp(28px,6vw,52px);letter-spacing:-.03em;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.landing-form{max-width:380px;margin:0 auto}
+.or-divider{text-align:center;font-family:var(--mono);font-size:11px;color:var(--ink-dim);margin:10px 0;position:relative}
+.or-divider::before,.or-divider::after{content:"";position:absolute;top:50%;width:42%;height:1px;background:var(--line2)}
+.or-divider::before{left:0}.or-divider::after{right:0}
+.resume-card{border-color:var(--accent);margin-top:12px}
+.session-pill{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:var(--accent);color:#1a160f;border-radius:999px;padding:2px 10px;font-weight:700}
+.session-panel{margin-bottom:14px}
+.rocket-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.rocket-label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--rocket)}
+.rocket-btns{display:flex;align-items:center;gap:6px}
+.rocket-count{font-family:var(--mono);font-size:16px;font-weight:700;min-width:24px;text-align:center}
+.rocket-bar{height:8px;background:var(--bg);border:1px solid var(--line2);border-radius:999px;overflow:hidden;margin-bottom:12px}
+.rocket-fill{height:100%;border-radius:999px;background:var(--rocket);transition:width .3s,background .3s}
+.roster-row{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--bg);border:1px solid var(--line2);border-radius:9px;margin-bottom:5px}
+.roster-name{font-family:var(--disp);font-weight:700;font-size:13px}
+.roster-meta{font-family:var(--mono);font-size:10px;color:var(--ink-dim)}
+.sync-toast{font-family:var(--mono);font-size:10px;color:var(--good);display:none;animation:fadeUp .2s ease}
+.join-code-input{font-size:20px;letter-spacing:.25em;text-align:center;text-transform:uppercase;font-family:var(--mono)}
+
+/* Route Card shuffler */
+.rc-stage{max-width:420px;margin:0 auto;text-align:center}
+.rc-card{border-radius:16px;border:2px solid var(--line2);background:linear-gradient(160deg,var(--panel2),var(--panel));padding:26px 22px;min-height:300px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;position:relative;overflow:hidden;transition:.2s}
+.rc-card.drawn{animation:rcFlip .35s ease}
+@keyframes rcFlip{from{transform:rotateY(90deg);opacity:0}to{transform:rotateY(0);opacity:1}}
+.rc-cat{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;padding:3px 12px;border-radius:999px;font-weight:700}
+.rc-icon{font-size:54px;line-height:1}
+.rc-name{font-family:var(--disp);font-weight:800;font-size:24px;letter-spacing:-.01em}
+.rc-flavor{font-family:var(--body);font-size:14px;color:var(--ink-dim);font-style:italic;line-height:1.4}
+.rc-effect{font-family:var(--mono);font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:10px 14px;line-height:1.45;width:100%;box-sizing:border-box}
+.rc-empty{color:var(--ink-dim);font-family:var(--mono);font-size:13px}
+.rc-deckinfo{font-family:var(--mono);font-size:11px;color:var(--ink-dim);margin-top:12px}
+
+/* Economy + route toggle + generator */
+.wallet-pill{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:700}
+.wallet-pill.big{font-size:16px}
+.wallet-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.road-actions{display:flex;gap:6px;flex-wrap:wrap}
+.inv-bar{font-family:var(--mono);font-size:11px;color:var(--ink-dim);margin-bottom:12px;line-height:1.9}
+.inv-chip{display:inline-flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--line2);border-radius:999px;padding:3px 8px;margin:2px;color:var(--ink)}
+.inv-chip button{background:none;border:none;color:var(--accent);font-family:var(--mono);font-size:10px;cursor:pointer;text-decoration:underline;padding:0}
+.inv-empty{color:var(--ink-dim);font-style:italic}
+.route-toggle{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.route-pill{display:flex;flex-direction:column;align-items:center;gap:1px;background:var(--bg);border:1px solid var(--line2);border-radius:9px;padding:5px 10px;cursor:pointer;color:var(--ink-dim);font-family:var(--mono);font-size:14px;font-weight:700;transition:.15s}
+.route-pill span{font-size:8px;font-weight:500}
+.route-pill.sel{border-color:var(--accent);color:var(--accent);background:rgba(232,181,61,.1)}
+.mart-row{display:flex;align-items:center;gap:10px;padding:11px 13px;background:var(--panel);border:1px solid var(--line2);border-radius:10px;margin-bottom:8px}
+.mart-name{font-family:var(--disp);font-weight:700;font-size:14px}
+.mart-desc{font-family:var(--mono);font-size:10px;color:var(--ink-dim)}
+.mart-own{font-family:var(--mono);font-size:11px;color:var(--ink-dim);min-width:32px;text-align:right}
+.global-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel2);border:1px solid var(--accent);color:var(--ink);font-family:var(--mono);font-size:12px;padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:1000;max-width:80%;text-align:center}
+.global-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#enc-sprite{margin:0 auto}
+
+/* Approval gate */
+.approval-modal{position:fixed;inset:0;background:rgba(10,8,5,.82);display:none;align-items:center;justify-content:center;z-index:2000}
+.approval-modal.show{display:flex}
+.approval-box{background:var(--panel2);border:1px solid var(--accent);border-radius:16px;padding:28px 32px;text-align:center;max-width:300px}
+.appr-spin{font-size:42px;animation:apprPulse 1.4s ease-in-out infinite}
+@keyframes apprPulse{0%,100%{opacity:.45}50%{opacity:1}}
+.appr-title{font-family:var(--disp);font-weight:800;font-size:18px;margin:10px 0 4px}
+.appr-label{font-family:var(--mono);font-size:12px;color:var(--ink-dim);margin-bottom:16px}
+.req-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg);border:1px solid var(--line2);border-radius:9px;margin-bottom:6px}
+.appr-toggle{background:var(--good);color:#10210a;border:none;border-radius:999px;padding:2px 10px;font-family:var(--mono);font-weight:700;font-size:10px;cursor:pointer}
+.appr-toggle.off{background:var(--line2);color:var(--ink-dim)}
+
+.gym-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.gym-card{background:var(--bg);border:2px solid var(--line2);border-radius:12px;padding:10px 7px;cursor:pointer;text-align:center;transition:.2s}
+.gym-card:hover{border-color:var(--line);transform:translateY(-2px)}
+.gym-card.sel{border-color:var(--gym);background:rgba(198,163,0,.07);transform:translateY(-2px)}
+.gym-icon{font-size:22px;margin-bottom:4px}
+.gym-lname{font-family:var(--disp);font-weight:700;font-size:13px;margin-bottom:1px}
+.gym-leader{font-family:var(--mono);font-size:11px;font-weight:700;margin-bottom:3px}
+.gym-party{font-family:var(--mono);font-size:9px;color:var(--ink-dim);line-height:1.5}
+.gym-badge{font-family:var(--mono);font-size:9px;color:var(--accent);margin-top:3px}
+
+/* Digital board */
+.board-status{font-family:var(--mono);font-size:11px;color:var(--ink);background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:9px 12px;text-align:center;margin-bottom:8px}
+.board-wrap{background:radial-gradient(circle at 50% 38%,#241d12,#15110a);border:1px solid var(--line2);border-radius:14px;padding:6px;margin-bottom:8px}
+#board-svg{display:block}
+.cell.reach circle{filter:drop-shadow(0 0 5px var(--accent))}
+.board-hint{font-family:var(--mono);font-size:9.5px;color:var(--ink-dim);text-align:center;margin-bottom:10px;line-height:1.5}
+.board-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.avatar-panel{margin-top:14px;background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:14px}
+.avatar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.avatar-btn{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--bg);border:2px solid var(--line2);border-radius:10px;padding:8px 4px;cursor:pointer;font-family:var(--mono);font-size:10px;color:var(--ink)}
+.avatar-btn span{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:11px}
+.avatar-btn.sel{background:rgba(232,181,61,.08)}
+
+.board-viewport{overflow:auto;max-height:60vh;border:1px solid var(--line2);border-radius:14px;background:radial-gradient(circle at 50% 40%,#241d12,#13100a);-webkit-overflow-scrolling:touch;cursor:grab;margin-bottom:8px}
+.board-viewport:active{cursor:grabbing}
+#board-svg{display:block;margin:0 auto}
+.board-zoombar{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.zbtn{width:36px;height:34px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font-size:17px;cursor:pointer;line-height:1}
+.zbtn:hover{border-color:var(--accent)}
+.zlabel{font-family:var(--mono);font-size:11px;color:var(--ink-dim);margin-left:6px}
+.heal-note{font-family:var(--mono);font-size:11px;color:var(--good);align-self:center;padding:0 4px}
+
+.starter-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.starter-card{display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--bg);border:2px solid var(--line2);border-radius:12px;padding:10px 4px;cursor:pointer;font-family:var(--mono);font-size:11px;color:var(--ink)}
+.starter-card span{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;margin-bottom:2px}
+.starter-card i{font-size:9px;color:var(--ink-dim);font-style:normal}
+.starter-card.sel{background:rgba(232,181,61,.08)}
+</style>
+<!-- Firebase Realtime Database (real-time multiplayer for GitHub hosting) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script>
+/* ============================================================
+   CHAMPION'S SAGA — LIVE BUILD (GitHub Pages + Firebase)
+   ------------------------------------------------------------
+   ONE-TIME SETUP (~5 minutes, free):
+   1. console.firebase.google.com  ->  Add project (any name).
+   2. Build -> Realtime Database -> Create Database -> "Start in test mode".
+   3. Project settings (gear icon) -> "Your apps" -> Web (</>) ->
+      register an app -> copy the firebaseConfig values.
+   4. Paste them below, replacing every "PASTE_..." string.
+   5. Test-mode rules ({ "rules": { ".read": true, ".write": true } })
+      are fine for private playtesting. Lock them down before any
+      public release.
+   Until the config below is filled in, ONLINE play is disabled and the
+   app runs in offline/solo mode only.
+   ============================================================ */
+const FIREBASE_CONFIG = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_PROJECT.firebaseapp.com",
+  databaseURL: "https://PASTE_PROJECT-default-rtdb.firebaseio.com",
+  projectId: "PASTE_PROJECT",
+  storageBucket: "PASTE_PROJECT.appspot.com",
+  messagingSenderId: "PASTE_SENDER_ID",
+  appId: "PASTE_APP_ID"
+};
+let fdb=null, FIREBASE_READY=false;
+try{
+  if(typeof firebase!=="undefined" && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey.indexOf("PASTE")!==0){
+    firebase.initializeApp(FIREBASE_CONFIG);
+    fdb=firebase.database();
+    FIREBASE_READY=true;
+  }
+}catch(e){ console.warn("Firebase init failed — running offline only:",e); }
+</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">Champion's Saga · Companion App · Phase 1–2</div>
+  <h1>Battle Console</h1>
+  <p class="sub">Pokémon battles &amp; upkeep. Rocket track and event draws stay on the physical board.</p>
+</header>
+<div class="phase-notice">✅ Phase 1–4 complete (Battle Context · Team Management · Switching · Greedy + Switching AI · Catching + XP) · Multi-device sync (Phase 5) is optional</div>
+
+<!-- SCREEN: Setup -->
+
+<!-- SCREEN: Landing / Session -->
+<div id="screen-landing" class="screen active">
+  <div class="landing-hero"><h2>Champion's Saga</h2><p class="tagline">Companion App · Phase 1–5</p></div>
+  <div class="landing-form">
+    <div class="card">
+      <div class="field">
+        <label>Join a session (enter code from host)</label>
+        <input type="text" id="join-code" class="join-code-input" placeholder="ABC123" maxlength="6">
+      </div>
+      <button class="btn" id="btn-join-session" style="width:100%;margin-bottom:8px">→ Join Session</button>
+      <div class="or-divider">or</div>
+      <button class="btn btn-ghost" id="btn-create-session" style="width:100%;margin:8px 0">✦ Create New Session</button>
+      <button class="btn btn-ghost" id="btn-go-offline" style="width:100%">Play Offline</button>
+    </div>
+    <div id="resume-section" style="display:none">
+      <div class="card resume-card">
+        <div class="card-title" style="color:var(--accent)">Saved Progress</div>
+        <div id="resume-info" style="font-family:var(--mono);font-size:12px;color:var(--ink-dim);margin-bottom:10px">—</div>
+        <button class="btn" id="btn-resume" style="width:100%">↩ Resume</button>
+        <button class="btn btn-ghost" id="btn-clear-resume" style="width:100%;margin-top:6px;font-size:11px">Clear &amp; Start Fresh</button>
+      </div>
+    </div>
+    <div style="font-family:var(--mono);font-size:9px;color:var(--ink-dim);text-align:center;margin-top:14px">Session data is stored in this artifact's shared storage.<br>Only share your session code with your play group.</div>
+  </div>
+</div>
+
+<div id="screen-setup" class="screen">
+  <div class="setup-hero"><h2>New Session</h2><p class="tagline">Configure your trainer before play begins</p></div>
+  <div class="setup-form">
+    <div class="card">
+      <div class="field"><label>Trainer name</label><input type="text" id="player-name" value="Trainer" maxlength="20"></div>
+      <div class="field">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--ink-dim)">Everyone starts at <b>0 badges</b> · Budget <b>8 pts</b>. Badges are awarded automatically when you beat a gym (8 + 3 × badges).</div>
+      </div>
+      <div class="field"><label>Choose your partner</label><div class="starter-pick" id="starter-pick"></div></div>
+      <button class="btn" id="btn-start" style="width:100%;margin-top:4px">Begin Session →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: Team -->
+<div id="screen-team" class="screen">
+  <div class="player-strip">
+    <span style="font-size:24px">🎒</span>
+    <div><div class="pname" id="team-trainer-name">Trainer</div><div class="poke-info" id="team-badge-info">0 badges · Budget 8 pts</div></div>
+    <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn btn-sm" id="btn-board">🗺 Board</button>
+      <button class="btn btn-ghost btn-sm" id="btn-mart">🛒 Mart</button>
+    </div>
+  </div>
+
+  <!-- Session panel (Phase 5) -->
+  <div id="session-panel" class="session-panel" style="display:none">
+    <div class="card">
+      <div class="card-title row between">
+        Session <span id="session-code-display" class="session-pill">—</span>
+        <div style="display:flex;gap:6px;margin-left:auto;align-items:center">
+          <span class="sync-toast" id="sync-toast">✓ Synced</span>
+          <button class="btn btn-ghost btn-sm" id="btn-sync-now">↺ Sync</button>
+        </div>
+      </div>
+      <!-- Rocket threat track -->
+      <div class="rocket-row">
+        <span class="rocket-label">🚀 Rocket Threat</span>
+        <div class="rocket-btns">
+          <button class="btn btn-ghost btn-sm" id="btn-rocket-dec" style="padding:4px 12px;font-size:16px">−</button>
+          <span class="rocket-count" id="rocket-count">0</span>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--ink-dim)">/12</span>
+          <button class="btn btn-ghost btn-sm" id="btn-rocket-inc" style="padding:4px 12px;font-size:16px">+</button>
+        </div>
+      </div>
+      <div class="rocket-bar"><div class="rocket-fill" id="rocket-fill" style="width:0%"></div></div>
+      <!-- Roster -->
+      <div class="card-title">Trainers</div>
+      <div id="roster-list"><div class="roster-meta">Pull to sync…</div></div>
+    </div>
+  </div>
+
+  <div class="wallet-bar">
+    <span class="wallet-pill big">💰 <span class="wallet-amt">$0</span></span>
+  </div>
+  <div class="inv-bar"><span class="inv-label">Items:</span> <span id="inv-list"></span></div>
+  <div class="budget-section">
+    <div class="row between" style="margin-bottom:4px"><span class="budget-label">Team Budget</span><span class="budget-pts" id="budget-pts">0 / 8 pts</span></div>
+    <div class="budget-bar"><div id="budget-fill" class="budget-fill" style="width:0%;background:var(--good)"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title row between">Party <span id="team-count" style="color:var(--ink-dim);font-weight:400">(0 / 6)</span></div>
+    <div class="team-grid" id="team-grid"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Box <span id="box-count" style="color:var(--ink-dim);font-weight:400">(0)</span></div>
+    <div class="box-list" id="box-list"></div>
+    <div id="box-empty" class="box-empty">Box is empty. Catch Pokémon on the board to fill it.</div>
+  </div>
+</div>
+
+<!-- SCREEN: Add Pokémon -->
+<div id="screen-addPokemon" class="screen">
+  <div class="player-strip">
+    <span style="font-family:var(--disp);font-weight:700">Add Pokémon to Roster</span>
+    <button class="btn btn-ghost btn-sm" id="btn-add-back" style="margin-left:auto">← Back</button>
+  </div>
+  <div class="card">
+    <div class="field"><label>Pokémon — simulates a catch from the board</label><select class="poke-sel" id="add-species"></select></div>
+    <div id="add-preview" class="active-preview" style="display:none">
+      <div id="add-sprite-wrap"></div>
+      <div id="add-preview-info"></div>
+    </div>
+    <div class="row" style="gap:8px;margin-top:10px">
+      <button class="btn" id="btn-add-to-box">+ Add to Box</button>
+      <button class="btn btn-ghost" id="btn-add-to-team">+ Add to Team</button>
+    </div>
+    <div id="add-note" class="bonus-note" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- SCREEN: Battle Select -->
+<div id="screen-battleSelect" class="screen">
+  <div class="active-preview" id="battler-preview">
+    <div id="bs-sprite-wrap"></div>
+    <div><div style="font-family:var(--disp);font-weight:700;font-size:14px" id="bs-name">—</div><div class="poke-info" id="bs-info">—</div></div>
+    <button class="btn btn-ghost btn-sm" id="btn-bs-back" style="margin-left:auto">← Team</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Select Battle Type</div>
+    <div class="battle-types">
+      <div class="type-card selected" data-type="vsGym"><div class="tc-icon">🏆</div><div class="tc-label">Gym Battle</div><div class="tc-hint">Greedy + Switch</div></div>
+      <div class="type-card" data-type="vsPlayer"><div class="tc-icon">⚔️</div><div class="tc-label">vs Player</div><div class="tc-hint">Pass device</div></div>
+    </div>
+    <div id="bonus-note" class="bonus-note"></div>
+    <div id="gym-picker" style="display:block;margin-top:12px"><div id="gym-cards" class="gym-cards"></div></div>
+    <div class="field" id="opp-party-builder" style="display:none;margin-top:12px">
+      <label id="opp-label">Opponent Pokémon</label>
+      <select class="poke-sel" id="opp-species"></select>
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" id="btn-add-opp">+ Add to opponent party</button>
+        <span id="opp-party-hint" style="font-family:var(--mono);font-size:10px;color:var(--ink-dim)">Add 2–6 for a multi-Pokémon trainer (enables switching).</span>
+      </div>
+      <div id="opp-party-list" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px"></div>
+    </div>
+    <div id="pvp-name-field" class="field" style="display:none"><label>Player 2 name</label><input type="text" id="p2-name" value="Rival" maxlength="20"></div>
+    <button class="btn" id="btn-begin" style="width:100%;margin-top:6px">⚔ Begin Battle</button>
+  </div>
+</div>
+
+
+<!-- SCREEN: Board -->
+<div id="screen-board" class="screen">
+  <div class="topbar"><span class="topbar-title">🗺 Gym Rush</span>
+    <button class="btn btn-ghost btn-sm" id="btn-board-avatar">★ Avatar</button>
+    <button class="btn btn-ghost btn-sm" id="btn-board-team">👥 Team</button></div>
+  <div id="board-status" class="board-status">—</div>
+  <div class="board-zoombar"><button class="zbtn" onclick="zoomBoard(1)">＋</button><button class="zbtn" onclick="zoomBoard(-1)">－</button><button class="zbtn" onclick="recenterBoard()">⊙</button><span class="zlabel" id="zoom-label">64%</span></div>
+  <div class="board-viewport" id="board-viewport"><svg id="board-svg" viewBox="0 0 640 660" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div class="board-hint">Tap a highlighted space to move (up to 4). 🌿 = forced battle · ❓ = card · 🎁/💪/💰 auto.</div>
+  <div id="board-actions" class="board-actions"></div>
+  <div id="avatar-panel" class="avatar-panel" style="display:none">
+    <div class="card-title">Choose your token</div>
+    <div id="avatar-grid" class="avatar-grid"></div>
+    <button class="btn btn-sm" id="btn-avatar-done" style="width:100%;margin-top:8px">Done</button>
+  </div>
+</div>
+
+<!-- SCREEN: Battle -->
+<div id="screen-battle" class="screen">
+  <div style="margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <div id="ctx-badge" class="ctx-badge">🌿 Wild Battle</div>
+    <div id="turn-label" class="turn-indicator active">Your turn</div>
+  </div>
+  <div class="grid2">
+    <!-- Player panel -->
+    <div class="card" id="panel-player">
+      <div class="card-title">Your Pokémon</div>
+      <div class="poke-header">
+        <div id="p-sprite-wrap"></div>
+        <div style="flex:1">
+          <div id="p-name" class="combatant-name">—</div>
+          <div class="row" style="margin-bottom:5px">
+            <span id="p-type" class="type-chip" style="background:var(--t-Normal)">NRM</span>
+            <span id="p-hp" class="hpnum">0 / 0 HP</span>
+          </div>
+        </div>
+      </div>
+      <div class="hpbar"><div id="p-hpfill" class="hpfill" style="width:100%;background:var(--good)"></div></div>
+      <!-- Party dots -->
+      <div class="party-dots" id="p-party-dots"></div>
+      <div class="pips" id="p-pips"></div>
+      <!-- Normal battle controls (moves, skip, switch) -->
+      <div id="p-controls">
+        <div id="p-moves"></div>
+        <button class="action-btn" id="p-skip" style="display:none">⚡ Skip (charge energy)</button>
+        <button class="action-btn ball-btn" id="p-throw-ball" style="display:none">⚾ Throw Poké Ball</button>
+        <button class="action-btn" id="p-switch-toggle" style="display:none">⟲ Switch Pokémon</button>
+        <div id="p-bench-panel" class="bench-panel" style="display:none">
+          <div class="bench-title">Choose replacement</div>
+          <div id="p-bench-list"></div>
+        </div>
+      </div>
+      <!-- Forced switch (on faint) -->
+      <div id="p-forced-switch" style="display:none">
+        <div class="forced-switch-title">⚠ Pokémon fainted! Send out next:</div>
+        <div id="p-forced-list"></div>
+      </div>
+    </div>
+    <!-- Opponent panel -->
+    <div class="card" id="panel-opp">
+      <div class="card-title" id="opp-card-title">Opponent</div>
+      <div class="poke-header">
+        <div id="o-sprite-wrap"></div>
+        <div style="flex:1">
+          <div id="o-name" class="combatant-name">—</div>
+          <div class="row" style="margin-bottom:5px">
+            <span id="o-type" class="type-chip" style="background:var(--t-Normal)">NRM</span>
+            <span id="o-hp" class="hpnum">0 / 0 HP</span>
+            <span id="o-bonus-badge" style="display:none"></span>
+          </div>
+        </div>
+      </div>
+      <div class="hpbar"><div id="o-hpfill" class="hpfill" style="width:100%;background:var(--good)"></div></div>
+      <div class="party-dots" id="o-party-dots"></div>
+      <div class="pips" id="o-pips"></div>
+      <div id="o-moves"></div>
+      <button class="action-btn" id="o-skip" style="display:none">⚡ Skip (charge energy)</button>
+      <div class="pass-hint" id="pass-hint">📱 Pass device to <span id="pass-name">Rival</span></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <div class="card-title">Battle Log</div>
+    <div class="log" id="battle-log"></div>
+  </div>
+</div>
+
+
+
+<!-- SCREEN: Wild Encounter Generator -->
+<div id="screen-encounter" class="screen">
+  <div class="topbar"><button class="btn btn-ghost btn-sm" id="btn-enc-back">← Team</button><span class="topbar-title">Wild Encounter</span><span class="wallet-pill">💰 <span class="wallet-amt">$0</span></span></div>
+  <div class="rc-stage">
+    <div id="enc-route-toggle" class="route-toggle"></div>
+    <div class="rc-card" id="enc-card"><div class="rc-icon">🌿</div><div class="rc-name">Wild Encounter</div><div class="rc-empty">Pick a route, then Generate.</div></div>
+    <div id="enc-action" style="margin-top:12px"></div>
+    <button class="btn" id="btn-enc-gen" style="width:100%;margin-top:14px">🌿 Generate Encounter</button>
+  </div>
+</div>
+
+<!-- SCREEN: Mart -->
+<div id="screen-mart" class="screen">
+  <div class="topbar"><button class="btn btn-ghost btn-sm" id="btn-mart-back">← Team</button><span class="topbar-title">Poké Mart</span><span class="wallet-pill">💰 <span class="wallet-amt" id="mart-money">$0</span></span></div>
+  <div style="max-width:460px;margin:0 auto">
+    <div id="mart-list"></div>
+    <div style="font-family:var(--mono);font-size:10px;color:var(--ink-dim);text-align:center;margin-top:10px">Use items from the Team screen.</div>
+  </div>
+</div>
+
+<!-- SCREEN: Route Card -->
+<div id="screen-routecard" class="screen">
+  <div class="topbar"><button class="btn btn-ghost btn-sm" id="btn-rc-back">← Board</button><span class="topbar-title">Route Card</span><span></span></div>
+  <div class="rc-stage">
+    <div class="rc-card" id="rc-card">
+      <div class="rc-icon">🎴</div>
+      <div class="rc-name">Route Cards</div>
+      <div class="rc-flavor">Draw when you stop on a ❓ event space.</div>
+      <div class="rc-empty" id="rc-empty">Tap Draw to flip the top card.</div>
+    </div>
+    <div id="rc-action" style="margin-top:12px"></div>
+    <div class="rc-deckinfo" id="rc-deckinfo"></div>
+  </div>
+</div>
+
+<!-- SCREEN: Result -->
+<div id="screen-result" class="screen">
+  <div class="card">
+    <div class="result-hero" id="result-hero">
+      <div class="result-icon" id="result-icon">⚡</div>
+      <h2 id="result-heading">—</h2>
+      <p id="result-sub" style="color:var(--ink-dim);font-size:13px;margin-top:5px"></p>
+    </div>
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="catch-notice" id="catch-notice">🎯 CATCH ELIGIBLE — HP ≤ 50%. Use your turn to throw a Poké Ball!</div>
+    <div class="result-actions">
+      <button class="btn" id="btn-home" style="width:100%">Continue →</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+// ═══ ENGINE (from battle-lab-v4, source of truth) ════════════════════════════
+const TYPES=["Normal","Fire","Water","Grass","Electric","Ice","Fighting","Poison","Ground","Flying","Psychic","Bug","Rock","Ghost","Dragon"];
+const CHART={Normal:{Rock:.75,Ghost:0},Fire:{Grass:1.5,Ice:1.5,Bug:1.5,Fire:.75,Water:.75,Rock:.75,Dragon:.75},Water:{Fire:1.5,Ground:1.5,Rock:1.5,Water:.75,Grass:.75,Dragon:.75},Grass:{Water:1.5,Ground:1.5,Rock:1.5,Fire:.75,Grass:.75,Poison:.75,Flying:.75,Bug:.75,Dragon:.75},Electric:{Water:1.5,Flying:1.5,Electric:.75,Grass:.75,Dragon:.75,Ground:0},Ice:{Grass:1.5,Ground:1.5,Flying:1.5,Dragon:1.5,Fire:.75,Water:.75,Ice:.75},Fighting:{Normal:1.5,Ice:1.5,Rock:1.5,Poison:.75,Flying:.75,Psychic:.75,Bug:.75,Ghost:0},Poison:{Grass:1.5,Bug:1.5,Poison:.75,Ground:.75,Rock:.75,Ghost:.75},Ground:{Fire:1.5,Electric:1.5,Poison:1.5,Rock:1.5,Grass:.75,Bug:.75,Flying:0},Flying:{Grass:1.5,Fighting:1.5,Bug:1.5,Electric:.75,Rock:.75},Psychic:{Fighting:1.5,Poison:1.5,Psychic:.75},Bug:{Grass:1.5,Poison:1.5,Psychic:1.5,Fire:.75,Fighting:.75,Flying:.75},Rock:{Fire:1.5,Ice:1.5,Flying:1.5,Bug:1.5,Fighting:.75,Ground:.75},Ghost:{Ghost:1.5,Normal:0,Psychic:0},Dragon:{Dragon:1.5}};
+function mult(a,d){return(CHART[a]&&CHART[a][d]!==undefined)?CHART[a][d]:1;}
+const DEX=[
+  {name:"Bulbasaur",  type:"Grass",   maxHP:65,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:18},{name:"Vine Whip",     type:"Grass",    cost:2,dmg:36}]},
+  {name:"Ivysaur",    type:"Grass",   maxHP:76,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:20},{name:"Razor Leaf",    type:"Grass",    cost:2,dmg:44}]},
+  {name:"Venusaur",   type:"Grass",   maxHP:90,  attacks:[{name:"Razor Leaf",    type:"Grass",   cost:2,dmg:50},{name:"Solar Beam",    type:"Grass",    cost:3,dmg:68}]},
+  {name:"Charmander", type:"Fire",    maxHP:60,  attacks:[{name:"Scratch",       type:"Normal",  cost:1,dmg:18},{name:"Ember",         type:"Fire",     cost:2,dmg:38}]},
+  {name:"Charmeleon", type:"Fire",    maxHP:72,  attacks:[{name:"Slash",         type:"Normal",  cost:1,dmg:22},{name:"Flamethrower",  type:"Fire",     cost:2,dmg:46}]},
+  {name:"Charizard",  type:"Fire",    maxHP:90,  attacks:[{name:"Wing Attack",   type:"Flying",  cost:1,dmg:26},{name:"Flamethrower",  type:"Fire",     cost:2,dmg:52}]},
+  {name:"Squirtle",   type:"Water",   maxHP:64,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:18},{name:"Bubble Beam",   type:"Water",    cost:2,dmg:38}]},
+  {name:"Wartortle",  type:"Water",   maxHP:76,  attacks:[{name:"Bite",          type:"Normal",  cost:1,dmg:20},{name:"Water Gun",     type:"Water",    cost:2,dmg:46}]},
+  {name:"Blastoise",  type:"Water",   maxHP:92,  attacks:[{name:"Bite",          type:"Normal",  cost:1,dmg:24},{name:"Hydro Pump",    type:"Water",    cost:2,dmg:54}]},
+  {name:"Caterpie",   type:"Bug",     maxHP:35,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:12},{name:"String Shot",   type:"Bug",      cost:2,dmg:22}]},
+  {name:"Metapod",    type:"Bug",     maxHP:45,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:10},{name:"Tackle Hard",   type:"Normal",   cost:2,dmg:18}]},
+  {name:"Butterfree", type:"Bug",     maxHP:62,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:16},{name:"Bug Buzz",      type:"Bug",      cost:2,dmg:36}]},
+  {name:"Weedle",     type:"Poison",  maxHP:35,  attacks:[{name:"Poison Sting",  type:"Poison",  cost:1,dmg:12},{name:"String Shot",   type:"Bug",      cost:2,dmg:20}]},
+  {name:"Kakuna",     type:"Poison",  maxHP:45,  attacks:[{name:"Poison Sting",  type:"Poison",  cost:1,dmg:10},{name:"Tackle",        type:"Normal",   cost:2,dmg:18}]},
+  {name:"Beedrill",   type:"Bug",     maxHP:62,  attacks:[{name:"Fury Attack",   type:"Normal",  cost:1,dmg:18},{name:"Pin Missile",   type:"Bug",      cost:2,dmg:36}]},
+  {name:"Pidgey",     type:"Flying",  maxHP:48,  attacks:[{name:"Gust",          type:"Flying",  cost:1,dmg:14},{name:"Wing Attack",   type:"Flying",   cost:2,dmg:28}]},
+  {name:"Pidgeotto",  type:"Flying",  maxHP:63,  attacks:[{name:"Gust",          type:"Flying",  cost:1,dmg:18},{name:"Wing Attack",   type:"Flying",   cost:2,dmg:36}]},
+  {name:"Pidgeot",    type:"Flying",  maxHP:82,  attacks:[{name:"Quick Attack",  type:"Normal",  cost:1,dmg:20},{name:"Wing Attack",   type:"Flying",   cost:2,dmg:44}]},
+  {name:"Rattata",    type:"Normal",  maxHP:40,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:16},{name:"Hyper Fang",    type:"Normal",   cost:2,dmg:32}]},
+  {name:"Raticate",   type:"Normal",  maxHP:55,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:18},{name:"Hyper Fang",    type:"Normal",   cost:2,dmg:38}]},
+  {name:"Spearow",    type:"Flying",  maxHP:50,  attacks:[{name:"Peck",          type:"Flying",  cost:1,dmg:14},{name:"Fury Attack",   type:"Normal",   cost:2,dmg:26}]},
+  {name:"Fearow",     type:"Flying",  maxHP:72,  attacks:[{name:"Peck",          type:"Flying",  cost:1,dmg:18},{name:"Drill Peck",    type:"Flying",   cost:2,dmg:42}]},
+  {name:"Ekans",      type:"Poison",  maxHP:52,  attacks:[{name:"Wrap",          type:"Normal",  cost:1,dmg:14},{name:"Poison Sting",  type:"Poison",   cost:2,dmg:28}]},
+  {name:"Arbok",      type:"Poison",  maxHP:76,  attacks:[{name:"Bite",          type:"Normal",  cost:1,dmg:20},{name:"Acid",          type:"Poison",   cost:2,dmg:44}]},
+  {name:"Pikachu",    type:"Electric",maxHP:55,  attacks:[{name:"Quick Attack",  type:"Normal",  cost:1,dmg:18},{name:"Thunderbolt",   type:"Electric", cost:2,dmg:38}]},
+  {name:"Raichu",     type:"Electric",maxHP:70,  attacks:[{name:"Quick Attack",  type:"Normal",  cost:1,dmg:20},{name:"Thunder",       type:"Electric", cost:2,dmg:46}]},
+  {name:"Sandshrew",  type:"Ground",  maxHP:55,  attacks:[{name:"Scratch",       type:"Normal",  cost:1,dmg:16},{name:"Sand Attack",   type:"Ground",   cost:2,dmg:28}]},
+  {name:"Sandslash",  type:"Ground",  maxHP:75,  attacks:[{name:"Slash",         type:"Normal",  cost:1,dmg:20},{name:"Earthquake",    type:"Ground",   cost:2,dmg:42}]},
+  {name:"Nidoran F",  type:"Poison",  maxHP:50,  attacks:[{name:"Scratch",       type:"Normal",  cost:1,dmg:14},{name:"Poison Sting",  type:"Poison",   cost:2,dmg:26}]},
+  {name:"Nidorina",   type:"Poison",  maxHP:62,  attacks:[{name:"Bite",          type:"Normal",  cost:1,dmg:18},{name:"Poison Sting",  type:"Poison",   cost:2,dmg:34}]},
+  {name:"Nidoqueen",  type:"Poison",  maxHP:82,  attacks:[{name:"Scratch",       type:"Normal",  cost:1,dmg:22},{name:"Earthquake",    type:"Ground",   cost:2,dmg:52}]},
+  {name:"Nidoran M",  type:"Poison",  maxHP:50,  attacks:[{name:"Leer",          type:"Normal",  cost:1,dmg:14},{name:"Horn Attack",   type:"Poison",   cost:2,dmg:26}]},
+  {name:"Nidorino",   type:"Poison",  maxHP:62,  attacks:[{name:"Horn Attack",   type:"Normal",  cost:1,dmg:18},{name:"Poison Jab",    type:"Poison",   cost:2,dmg:34}]},
+  {name:"Nidoking",   type:"Poison",  maxHP:82,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:22},{name:"Earthquake",    type:"Ground",   cost:2,dmg:54}]},
+  {name:"Clefairy",   type:"Normal",  maxHP:60,  attacks:[{name:"Pound",         type:"Normal",  cost:1,dmg:18},{name:"Sing Smack",    type:"Normal",   cost:2,dmg:28}]},
+  {name:"Clefable",   type:"Normal",  maxHP:78,  attacks:[{name:"Pound",         type:"Normal",  cost:1,dmg:22},{name:"Mega Punch",    type:"Normal",   cost:2,dmg:44}]},
+  {name:"Vulpix",     type:"Fire",    maxHP:58,  attacks:[{name:"Ember",         type:"Fire",    cost:1,dmg:16},{name:"Flamethrower",  type:"Fire",     cost:2,dmg:34}]},
+  {name:"Ninetales",  type:"Fire",    maxHP:82,  attacks:[{name:"Quick Attack",  type:"Normal",  cost:1,dmg:22},{name:"Fire Blast",    type:"Fire",     cost:2,dmg:50}]},
+  {name:"Jigglypuff", type:"Normal",  maxHP:68,  attacks:[{name:"Pound",         type:"Normal",  cost:1,dmg:16},{name:"Rollout",       type:"Normal",   cost:2,dmg:32}]},
+  {name:"Wigglytuff", type:"Normal",  maxHP:80,  attacks:[{name:"Pound",         type:"Normal",  cost:1,dmg:20},{name:"Mega Punch",    type:"Normal",   cost:2,dmg:40}]},
+  {name:"Zubat",      type:"Poison",  maxHP:45,  attacks:[{name:"Leech Life",    type:"Bug",     cost:1,dmg:12},{name:"Bite",          type:"Normal",   cost:2,dmg:24}]},
+  {name:"Golbat",     type:"Poison",  maxHP:65,  attacks:[{name:"Wing Attack",   type:"Flying",  cost:1,dmg:18},{name:"Confuse Ray",   type:"Poison",   cost:2,dmg:34}]},
+  {name:"Oddish",     type:"Grass",   maxHP:58,  attacks:[{name:"Absorb",        type:"Grass",   cost:1,dmg:16},{name:"Razor Leaf",    type:"Grass",    cost:2,dmg:34}]},
+  {name:"Gloom",      type:"Grass",   maxHP:68,  attacks:[{name:"Absorb",        type:"Grass",   cost:1,dmg:18},{name:"Razor Leaf",    type:"Grass",    cost:2,dmg:38}]},
+  {name:"Vileplume",  type:"Grass",   maxHP:80,  attacks:[{name:"Razor Leaf",    type:"Grass",   cost:2,dmg:48},{name:"Solar Beam",    type:"Grass",    cost:3,dmg:66}]},
+  {name:"Paras",      type:"Bug",     maxHP:48,  attacks:[{name:"Scratch",       type:"Normal",  cost:1,dmg:14},{name:"Spore",         type:"Bug",      cost:2,dmg:26}]},
+  {name:"Parasect",   type:"Bug",     maxHP:62,  attacks:[{name:"Scratch",       type:"Normal",  cost:1,dmg:18},{name:"Slash",         type:"Normal",   cost:2,dmg:36}]},
+  {name:"Venonat",    type:"Bug",     maxHP:52,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:14},{name:"Leech Life",    type:"Bug",      cost:2,dmg:26}]},
+  {name:"Venomoth",   type:"Bug",     maxHP:74,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:20},{name:"Psybeam",       type:"Psychic",  cost:2,dmg:42}]},
+  {name:"Diglett",    type:"Ground",  maxHP:52,  attacks:[{name:"Scratch",       type:"Normal",  cost:1,dmg:16},{name:"Earthquake",    type:"Ground",   cost:2,dmg:34}]},
+  {name:"Dugtrio",    type:"Ground",  maxHP:70,  attacks:[{name:"Scratch",       type:"Normal",  cost:1,dmg:20},{name:"Earthquake",    type:"Ground",   cost:2,dmg:48}]},
+  {name:"Meowth",     type:"Normal",  maxHP:55,  attacks:[{name:"Scratch",       type:"Normal",  cost:1,dmg:18},{name:"Pay Day",       type:"Normal",   cost:2,dmg:30}]},
+  {name:"Persian",    type:"Normal",  maxHP:68,  attacks:[{name:"Scratch",       type:"Normal",  cost:1,dmg:18},{name:"Slash",         type:"Normal",   cost:2,dmg:38}]},
+  {name:"Psyduck",    type:"Water",   maxHP:65,  attacks:[{name:"Scratch",       type:"Normal",  cost:1,dmg:18},{name:"Confusion",     type:"Psychic",  cost:2,dmg:36}]},
+  {name:"Golduck",    type:"Water",   maxHP:78,  attacks:[{name:"Scratch",       type:"Normal",  cost:1,dmg:20},{name:"Surf",          type:"Water",    cost:2,dmg:44}]},
+  {name:"Mankey",     type:"Fighting",maxHP:52,  attacks:[{name:"Scratch",       type:"Normal",  cost:1,dmg:16},{name:"Karate Chop",   type:"Fighting", cost:2,dmg:30}]},
+  {name:"Primeape",   type:"Fighting",maxHP:72,  attacks:[{name:"Scratch",       type:"Normal",  cost:1,dmg:22},{name:"Cross Chop",    type:"Fighting", cost:2,dmg:48}]},
+  {name:"Growlithe",  type:"Fire",    maxHP:65,  attacks:[{name:"Bite",          type:"Normal",  cost:1,dmg:20},{name:"Flamethrower",  type:"Fire",     cost:2,dmg:40}]},
+  {name:"Arcanine",   type:"Fire",    maxHP:90,  attacks:[{name:"Extreme Speed", type:"Normal",  cost:1,dmg:26},{name:"Fire Blast",    type:"Fire",     cost:2,dmg:54}]},
+  {name:"Poliwag",    type:"Water",   maxHP:55,  attacks:[{name:"Bubble",        type:"Water",   cost:1,dmg:14},{name:"Body Slam",     type:"Normal",   cost:2,dmg:26}]},
+  {name:"Poliwhirl",  type:"Water",   maxHP:68,  attacks:[{name:"Bubble Beam",   type:"Water",   cost:1,dmg:18},{name:"Body Slam",     type:"Normal",   cost:2,dmg:34}]},
+  {name:"Poliwrath",  type:"Fighting",maxHP:85,  attacks:[{name:"Body Slam",     type:"Normal",  cost:1,dmg:26},{name:"Submission",    type:"Fighting", cost:2,dmg:50}]},
+  {name:"Abra",       type:"Psychic", maxHP:55,  attacks:[{name:"Confusion",     type:"Psychic", cost:1,dmg:20},{name:"Psybeam",       type:"Psychic",  cost:2,dmg:36}]},
+  {name:"Kadabra",    type:"Psychic", maxHP:70,  attacks:[{name:"Confusion",     type:"Psychic", cost:1,dmg:22},{name:"Psybeam",       type:"Psychic",  cost:2,dmg:42}]},
+  {name:"Alakazam",   type:"Psychic", maxHP:82,  attacks:[{name:"Confusion",     type:"Psychic", cost:1,dmg:24},{name:"Psychic",       type:"Psychic",  cost:2,dmg:50}]},
+  {name:"Machop",     type:"Fighting",maxHP:60,  attacks:[{name:"Karate Chop",   type:"Fighting",cost:1,dmg:20},{name:"Seismic Toss",  type:"Fighting", cost:2,dmg:36}]},
+  {name:"Machoke",    type:"Fighting",maxHP:72,  attacks:[{name:"Karate Chop",   type:"Fighting",cost:1,dmg:22},{name:"Seismic Toss",  type:"Fighting", cost:2,dmg:40}]},
+  {name:"Machamp",    type:"Fighting",maxHP:88,  attacks:[{name:"Karate Chop",   type:"Fighting",cost:1,dmg:26},{name:"Cross Chop",    type:"Fighting", cost:2,dmg:52}]},
+  {name:"Bellsprout", type:"Grass",   maxHP:55,  attacks:[{name:"Vine Whip",     type:"Grass",   cost:1,dmg:14},{name:"Wrap",          type:"Normal",   cost:2,dmg:24}]},
+  {name:"Weepinbell", type:"Grass",   maxHP:65,  attacks:[{name:"Vine Whip",     type:"Grass",   cost:1,dmg:18},{name:"Razor Leaf",    type:"Grass",    cost:2,dmg:36}]},
+  {name:"Victreebel", type:"Grass",   maxHP:78,  attacks:[{name:"Razor Leaf",    type:"Grass",   cost:1,dmg:24},{name:"Solar Beam",    type:"Grass",    cost:2,dmg:50}]},
+  {name:"Tentacool",  type:"Water",   maxHP:52,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:14},{name:"Acid",          type:"Poison",   cost:2,dmg:26}]},
+  {name:"Tentacruel", type:"Water",   maxHP:72,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:18},{name:"Surf",          type:"Water",    cost:2,dmg:40}]},
+  {name:"Geodude",    type:"Rock",    maxHP:58,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:18},{name:"Rock Throw",    type:"Rock",     cost:2,dmg:36}]},
+  {name:"Graveler",   type:"Rock",    maxHP:72,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:20},{name:"Rock Slide",    type:"Rock",     cost:2,dmg:40}]},
+  {name:"Golem",      type:"Rock",    maxHP:88,  attacks:[{name:"Rock Throw",    type:"Rock",    cost:1,dmg:24},{name:"Rock Blast",    type:"Rock",     cost:2,dmg:52}]},
+  {name:"Ponyta",     type:"Fire",    maxHP:58,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:16},{name:"Ember",         type:"Fire",     cost:2,dmg:34}]},
+  {name:"Rapidash",   type:"Fire",    maxHP:75,  attacks:[{name:"Quick Attack",  type:"Normal",  cost:1,dmg:22},{name:"Flamethrower",  type:"Fire",     cost:2,dmg:50}]},
+  {name:"Slowpoke",   type:"Psychic", maxHP:72,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:16},{name:"Confusion",     type:"Psychic",  cost:2,dmg:34}]},
+  {name:"Slowbro",    type:"Water",   maxHP:80,  attacks:[{name:"Confusion",     type:"Psychic", cost:1,dmg:18},{name:"Surf",          type:"Water",    cost:2,dmg:42}]},
+  {name:"Magnemite",  type:"Electric",maxHP:55,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:14},{name:"Thundershock",  type:"Electric", cost:2,dmg:28}]},
+  {name:"Magneton",   type:"Electric",maxHP:72,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:18},{name:"Thunderbolt",   type:"Electric", cost:2,dmg:44}]},
+  {name:"Farfetch'd", type:"Flying",  maxHP:58,  attacks:[{name:"Peck",          type:"Flying",  cost:1,dmg:16},{name:"Fury Attack",   type:"Normal",   cost:2,dmg:32}]},
+  {name:"Doduo",      type:"Flying",  maxHP:60,  attacks:[{name:"Peck",          type:"Flying",  cost:1,dmg:16},{name:"Fury Attack",   type:"Normal",   cost:2,dmg:30}]},
+  {name:"Dodrio",     type:"Flying",  maxHP:68,  attacks:[{name:"Peck",          type:"Flying",  cost:1,dmg:18},{name:"Drill Peck",    type:"Flying",   cost:2,dmg:40}]},
+  {name:"Seel",       type:"Water",   maxHP:60,  attacks:[{name:"Headbutt",      type:"Normal",  cost:1,dmg:16},{name:"Ice Beam",      type:"Ice",      cost:2,dmg:32}]},
+  {name:"Dewgong",    type:"Ice",     maxHP:80,  attacks:[{name:"Headbutt",      type:"Normal",  cost:1,dmg:20},{name:"Ice Beam",      type:"Ice",      cost:2,dmg:44}]},
+  {name:"Grimer",     type:"Poison",  maxHP:55,  attacks:[{name:"Pound",         type:"Normal",  cost:1,dmg:14},{name:"Sludge",        type:"Poison",   cost:2,dmg:30}]},
+  {name:"Muk",        type:"Poison",  maxHP:75,  attacks:[{name:"Pound",         type:"Normal",  cost:1,dmg:18},{name:"Sludge Bomb",   type:"Poison",   cost:2,dmg:42}]},
+  {name:"Shellder",   type:"Water",   maxHP:50,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:14},{name:"Water Gun",     type:"Water",    cost:2,dmg:28}]},
+  {name:"Cloyster",   type:"Ice",     maxHP:78,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:18},{name:"Ice Beam",      type:"Ice",      cost:2,dmg:46}]},
+  {name:"Gastly",     type:"Ghost",   maxHP:52,  attacks:[{name:"Lick",          type:"Ghost",   cost:1,dmg:16},{name:"Shadow Ball",   type:"Ghost",    cost:2,dmg:36}]},
+  {name:"Haunter",    type:"Ghost",   maxHP:68,  attacks:[{name:"Lick",          type:"Ghost",   cost:1,dmg:18},{name:"Shadow Ball",   type:"Ghost",    cost:2,dmg:42}]},
+  {name:"Gengar",     type:"Ghost",   maxHP:80,  attacks:[{name:"Lick",          type:"Ghost",   cost:1,dmg:20},{name:"Shadow Ball",   type:"Ghost",    cost:2,dmg:48}]},
+  {name:"Onix",       type:"Rock",    maxHP:82,  attacks:[{name:"Rock Throw",    type:"Rock",    cost:1,dmg:22},{name:"Rock Slide",    type:"Rock",     cost:2,dmg:46}]},
+  {name:"Drowzee",    type:"Psychic", maxHP:68,  attacks:[{name:"Headbutt",      type:"Normal",  cost:1,dmg:16},{name:"Confusion",     type:"Psychic",  cost:2,dmg:34}]},
+  {name:"Hypno",      type:"Psychic", maxHP:80,  attacks:[{name:"Headbutt",      type:"Normal",  cost:1,dmg:18},{name:"Psychic",       type:"Psychic",  cost:2,dmg:44}]},
+  {name:"Krabby",     type:"Water",   maxHP:52,  attacks:[{name:"Scratch",       type:"Normal",  cost:1,dmg:14},{name:"Crabhammer",    type:"Water",    cost:2,dmg:32}]},
+  {name:"Kingler",    type:"Water",   maxHP:72,  attacks:[{name:"Scratch",       type:"Normal",  cost:1,dmg:20},{name:"Crabhammer",    type:"Water",    cost:2,dmg:44}]},
+  {name:"Voltorb",    type:"Electric",maxHP:52,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:14},{name:"Thundershock",  type:"Electric", cost:2,dmg:28}]},
+  {name:"Electrode",  type:"Electric",maxHP:68,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:18},{name:"Thunderbolt",   type:"Electric", cost:2,dmg:40}]},
+  {name:"Exeggcute",  type:"Grass",   maxHP:55,  attacks:[{name:"Barrage",       type:"Normal",  cost:1,dmg:14},{name:"Confusion",     type:"Psychic",  cost:2,dmg:26}]},
+  {name:"Exeggutor",  type:"Grass",   maxHP:86,  attacks:[{name:"Confusion",     type:"Psychic", cost:1,dmg:26},{name:"Solar Beam",    type:"Grass",    cost:2,dmg:52}]},
+  {name:"Cubone",     type:"Ground",  maxHP:55,  attacks:[{name:"Bone Club",     type:"Ground",  cost:1,dmg:18},{name:"Headbutt",      type:"Normal",   cost:2,dmg:30}]},
+  {name:"Marowak",    type:"Ground",  maxHP:72,  attacks:[{name:"Bone Club",     type:"Ground",  cost:1,dmg:22},{name:"Earthquake",    type:"Ground",   cost:2,dmg:44}]},
+  {name:"Hitmonlee",  type:"Fighting",maxHP:70,  attacks:[{name:"Double Kick",   type:"Fighting",cost:1,dmg:22},{name:"Hi Jump Kick",  type:"Fighting", cost:2,dmg:48}]},
+  {name:"Hitmonchan", type:"Fighting",maxHP:70,  attacks:[{name:"Jab",           type:"Fighting",cost:1,dmg:20},{name:"Fire Punch",    type:"Fire",     cost:2,dmg:40}]},
+  {name:"Lickitung",  type:"Normal",  maxHP:80,  attacks:[{name:"Lick",          type:"Normal",  cost:1,dmg:18},{name:"Slam",          type:"Normal",   cost:2,dmg:40}]},
+  {name:"Koffing",    type:"Poison",  maxHP:60,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:16},{name:"Sludge",        type:"Poison",   cost:2,dmg:36}]},
+  {name:"Weezing",    type:"Poison",  maxHP:76,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:18},{name:"Sludge Bomb",   type:"Poison",   cost:2,dmg:46}]},
+  {name:"Rhyhorn",    type:"Ground",  maxHP:68,  attacks:[{name:"Horn Attack",   type:"Normal",  cost:1,dmg:18},{name:"Stomp",         type:"Normal",   cost:2,dmg:34}]},
+  {name:"Rhydon",     type:"Ground",  maxHP:95,  attacks:[{name:"Horn Attack",   type:"Normal",  cost:1,dmg:26},{name:"Earthquake",    type:"Ground",   cost:2,dmg:54}]},
+  {name:"Chansey",    type:"Normal",  maxHP:116, attacks:[{name:"Pound",         type:"Normal",  cost:1,dmg:16},{name:"Mega Punch",    type:"Normal",   cost:2,dmg:34}]},
+  {name:"Tangela",    type:"Grass",   maxHP:60,  attacks:[{name:"Constrict",     type:"Normal",  cost:1,dmg:14},{name:"Vine Whip",     type:"Grass",    cost:2,dmg:32}]},
+  {name:"Kangaskhan", type:"Normal",  maxHP:82,  attacks:[{name:"Headbutt",      type:"Normal",  cost:1,dmg:20},{name:"Mega Punch",    type:"Normal",   cost:2,dmg:40}]},
+  {name:"Horsea",     type:"Water",   maxHP:45,  attacks:[{name:"Water Gun",     type:"Water",   cost:1,dmg:14},{name:"Bubble Beam",   type:"Water",    cost:2,dmg:28}]},
+  {name:"Seadra",     type:"Water",   maxHP:74,  attacks:[{name:"Water Gun",     type:"Water",   cost:1,dmg:20},{name:"Hydro Pump",    type:"Water",    cost:2,dmg:44}]},
+  {name:"Goldeen",    type:"Water",   maxHP:52,  attacks:[{name:"Peck",          type:"Flying",  cost:1,dmg:14},{name:"Horn Attack",   type:"Normal",   cost:2,dmg:26}]},
+  {name:"Seaking",    type:"Water",   maxHP:68,  attacks:[{name:"Peck",          type:"Flying",  cost:1,dmg:20},{name:"Horn Attack",   type:"Normal",   cost:2,dmg:44}]},
+  {name:"Staryu",     type:"Water",   maxHP:50,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:14},{name:"Water Gun",     type:"Water",    cost:2,dmg:28}]},
+  {name:"Starmie",    type:"Water",   maxHP:72,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:20},{name:"Surf",          type:"Water",    cost:2,dmg:42}]},
+  {name:"Mr. Mime",   type:"Psychic", maxHP:68,  attacks:[{name:"Confusion",     type:"Psychic", cost:1,dmg:18},{name:"Psybeam",       type:"Psychic",  cost:2,dmg:38}]},
+  {name:"Scyther",    type:"Bug",     maxHP:82,  attacks:[{name:"Quick Attack",  type:"Normal",  cost:1,dmg:24},{name:"Slash",         type:"Normal",   cost:2,dmg:52}]},
+  {name:"Jynx",       type:"Ice",     maxHP:78,  attacks:[{name:"Pound",         type:"Normal",  cost:1,dmg:20},{name:"Blizzard",      type:"Ice",      cost:2,dmg:50}]},
+  {name:"Electabuzz", type:"Electric",maxHP:80,  attacks:[{name:"Quick Attack",  type:"Normal",  cost:1,dmg:22},{name:"Thunder Punch", type:"Electric", cost:2,dmg:48}]},
+  {name:"Magmar",     type:"Fire",    maxHP:82,  attacks:[{name:"Ember",         type:"Fire",    cost:1,dmg:24},{name:"Fire Punch",    type:"Fire",     cost:2,dmg:52}]},
+  {name:"Pinsir",     type:"Bug",     maxHP:80,  attacks:[{name:"Vice Grip",     type:"Normal",  cost:1,dmg:22},{name:"Slash",         type:"Normal",   cost:2,dmg:50}]},
+  {name:"Tauros",     type:"Normal",  maxHP:86,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:24},{name:"Hyper Beam",    type:"Normal",   cost:2,dmg:52}]},
+  {name:"Magikarp",   type:"Water",   maxHP:35,  attacks:[{name:"Splash",        type:"Normal",  cost:1,dmg:2}, {name:"Tackle",        type:"Normal",   cost:2,dmg:12}]},
+  {name:"Gyarados",   type:"Water",   maxHP:102, attacks:[{name:"Bite",          type:"Normal",  cost:1,dmg:26},{name:"Hydro Pump",    type:"Water",    cost:2,dmg:56}]},
+  {name:"Lapras",     type:"Water",   maxHP:115, attacks:[{name:"Headbutt",      type:"Normal",  cost:1,dmg:24},{name:"Blizzard",      type:"Ice",      cost:2,dmg:52}]},
+  {name:"Ditto",      type:"Normal",  maxHP:50,  attacks:[{name:"Transform",     type:"Normal",  cost:1,dmg:18},{name:"Struggle",      type:"Normal",   cost:2,dmg:24}]},
+  {name:"Eevee",      type:"Normal",  maxHP:58,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:18},{name:"Quick Attack",  type:"Normal",   cost:2,dmg:28}]},
+  {name:"Vaporeon",   type:"Water",   maxHP:88,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:22},{name:"Hydro Pump",    type:"Water",    cost:2,dmg:52}]},
+  {name:"Jolteon",    type:"Electric",maxHP:80,  attacks:[{name:"Quick Attack",  type:"Normal",  cost:1,dmg:22},{name:"Thunder",       type:"Electric", cost:2,dmg:50}]},
+  {name:"Flareon",    type:"Fire",    maxHP:84,  attacks:[{name:"Quick Attack",  type:"Normal",  cost:1,dmg:22},{name:"Flare Blitz",   type:"Fire",     cost:2,dmg:52}]},
+  {name:"Porygon",    type:"Normal",  maxHP:62,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:16},{name:"Psybeam",       type:"Psychic",  cost:2,dmg:34}]},
+  {name:"Omanyte",    type:"Rock",    maxHP:52,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:14},{name:"Water Gun",     type:"Water",    cost:2,dmg:26}]},
+  {name:"Omastar",    type:"Rock",    maxHP:72,  attacks:[{name:"Tackle",        type:"Normal",  cost:1,dmg:22},{name:"Hydro Pump",    type:"Water",    cost:2,dmg:48}]},
+  {name:"Kabuto",     type:"Rock",    maxHP:52,  attacks:[{name:"Scratch",       type:"Normal",  cost:1,dmg:14},{name:"Water Gun",     type:"Water",    cost:2,dmg:26}]},
+  {name:"Kabutops",   type:"Rock",    maxHP:78,  attacks:[{name:"Slash",         type:"Normal",  cost:1,dmg:22},{name:"Rock Slide",    type:"Rock",     cost:2,dmg:44}]},
+  {name:"Aerodactyl", type:"Flying",  maxHP:86,  attacks:[{name:"Wing Attack",   type:"Flying",  cost:1,dmg:26},{name:"Hyper Beam",    type:"Normal",   cost:2,dmg:52}]},
+  {name:"Snorlax",    type:"Normal",  maxHP:120, attacks:[{name:"Body Slam",     type:"Normal",  cost:1,dmg:20},{name:"Hyper Beam",    type:"Normal",   cost:2,dmg:42}]},
+  {name:"Articuno",   type:"Ice",     maxHP:210, legendary:true,attacks:[{name:"Ice Beam",    type:"Ice",      cost:1,dmg:40},{name:"Blizzard",     type:"Ice",      cost:3,dmg:70}]},
+  {name:"Zapdos",     type:"Electric",maxHP:210, legendary:true,attacks:[{name:"Thunderbolt", type:"Electric", cost:1,dmg:40},{name:"Thunder",      type:"Electric", cost:3,dmg:70}]},
+  {name:"Moltres",    type:"Fire",    maxHP:210, legendary:true,attacks:[{name:"Ember",        type:"Fire",     cost:1,dmg:40},{name:"Fire Blast",   type:"Fire",     cost:3,dmg:70}]},
+  {name:"Dratini",    type:"Dragon",  maxHP:62,  attacks:[{name:"Wrap",          type:"Normal",  cost:1,dmg:18},{name:"Dragon Rage",  type:"Dragon",   cost:2,dmg:36}]},
+  {name:"Dragonair",  type:"Dragon",  maxHP:78,  attacks:[{name:"Wrap",          type:"Normal",  cost:1,dmg:20},{name:"Dragon Rage",  type:"Dragon",   cost:2,dmg:44}]},
+  {name:"Dragonite",  type:"Dragon",  maxHP:95,  attacks:[{name:"Wing Attack",   type:"Flying",  cost:1,dmg:26},{name:"Dragon Rush",  type:"Dragon",   cost:2,dmg:54}]},
+  {name:"Mewtwo",     type:"Psychic", maxHP:300, legendary:true,attacks:[{name:"Confusion",   type:"Psychic",  cost:2,dmg:45},{name:"Psystrike",    type:"Psychic",  cost:3,dmg:80}]},
+  {name:"Mew",        type:"Psychic", maxHP:180, legendary:true,attacks:[{name:"Pound",        type:"Normal",   cost:1,dmg:32},{name:"Psychic",      type:"Psychic",  cost:2,dmg:65}]},
+];
+function resolve(att,def,a){const m=mult(a.type,def.type);if(m===0)return{dmg:0,m:0,immune:true};return{dmg:Math.round(a.dmg*m),m,immune:false};}
+
+// ═══ SPRITES — type-colored circle ALWAYS shows; real image overlays if network allows ═══
+function spriteUrl(name){const i=DEX.findIndex(p=>p.name===name);return i<0?'':`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${i+1}.png`;}
+function renderSprite(containerEl, species, size=68){
+  if(!containerEl) return;
+  const base=DEX.find(p=>p.name===species);
+  const type=base?.type||'Normal';
+  const abbr=species.replace(/[^a-zA-Z]/g,'').slice(0,3).toUpperCase();
+  const fs=Math.max(10,Math.floor(size*0.2));
+  containerEl.style.cssText=`width:${size}px;height:${size}px;flex-shrink:0;position:relative`;
+  containerEl.innerHTML=`
+    <div style="width:${size}px;height:${size}px;border-radius:50%;background:var(--t-${type});display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:800;font-size:${fs}px;color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.45);position:absolute;inset:0">${abbr}</div>
+    <img data-src="${spriteUrl(species)}" style="position:absolute;inset:0;width:${size}px;height:${size}px;object-fit:contain;image-rendering:pixelated;display:none;border-radius:4px">
+  `;
+  // Attempt real sprite load without blocking the UI
+  const img=containerEl.querySelector('img');
+  const url=img.dataset.src;
+  if(url){const t=new Image();t.onload=()=>{img.src=url;img.style.display='block';};t.src=url;}
+}
+
+// ═══ POINT COSTS ════════════════════════════════════════════════════════════
+const PC10=new Set(["Mewtwo"]);
+const PC8=new Set(["Articuno","Zapdos","Moltres","Mew"]);
+const PC6=new Set(["Lapras","Dragonite","Snorlax","Gyarados","Blastoise","Venusaur","Charizard","Vaporeon","Arcanine"]);
+const PC4=new Set(["Aerodactyl","Golem","Rhydon","Alakazam","Tauros","Exeggutor","Dragonair","Nidoking","Vileplume","Machamp","Flareon","Magmar","Nidoqueen","Onix","Scyther","Pidgeot","Poliwrath","Ninetales","Hypno","Chansey","Jolteon","Gengar","Electabuzz","Pinsir","Wartortle","Golduck","Jynx","Kabutops","Clefable","Slowbro","Victreebel","Seadra"]);
+const PC3=new Set(["Weezing","Kangaskhan","Cloyster","Omastar","Dewgong","Arbok","Rapidash","Fearow","Venomoth","Dugtrio","Kadabra","Ivysaur","Primeape","Hitmonlee","Wigglytuff","Lickitung","Sandslash","Kingler","Raichu","Muk","Graveler","Haunter","Magneton","Marowak","Starmie","Charmeleon","Seaking","Tentacruel","Dodrio","Machoke","Hitmonchan","Mr. Mime"]);
+const PC2=new Set(["Electrode","Growlithe","Slowpoke","Pidgeotto","Dratini","Psyduck","Persian","Squirtle","Geodude","Drowzee","Gloom","Gastly","Butterfree","Beedrill","Abra","Poliwhirl","Koffing","Rhyhorn","Bulbasaur","Charmander","Parasect","Weepinbell","Pikachu","Golbat","Porygon","Raticate","Machop","Nidorina","Nidorino"]);
+function getPC(n){if(PC10.has(n))return 10;if(PC8.has(n))return 8;if(PC6.has(n))return 6;if(PC4.has(n))return 4;if(PC3.has(n))return 3;if(PC2.has(n))return 2;return 1;}
+function getBudget(b){return 8+3*b;}
+
+// ═══ EVOLUTION MAP ═══════════════════════════════════════════════════════════
+const EVOLVES_TO={"Bulbasaur":"Ivysaur","Ivysaur":"Venusaur","Charmander":"Charmeleon","Charmeleon":"Charizard","Squirtle":"Wartortle","Wartortle":"Blastoise","Caterpie":"Metapod","Metapod":"Butterfree","Weedle":"Kakuna","Kakuna":"Beedrill","Pidgey":"Pidgeotto","Pidgeotto":"Pidgeot","Rattata":"Raticate","Spearow":"Fearow","Ekans":"Arbok","Pikachu":"Raichu","Sandshrew":"Sandslash","Nidoran F":"Nidorina","Nidorina":"Nidoqueen","Nidoran M":"Nidorino","Nidorino":"Nidoking","Clefairy":"Clefable","Vulpix":"Ninetales","Jigglypuff":"Wigglytuff","Zubat":"Golbat","Oddish":"Gloom","Gloom":"Vileplume","Paras":"Parasect","Venonat":"Venomoth","Diglett":"Dugtrio","Meowth":"Persian","Psyduck":"Golduck","Mankey":"Primeape","Growlithe":"Arcanine","Poliwag":"Poliwhirl","Poliwhirl":"Poliwrath","Abra":"Kadabra","Kadabra":"Alakazam","Machop":"Machoke","Machoke":"Machamp","Bellsprout":"Weepinbell","Weepinbell":"Victreebel","Tentacool":"Tentacruel","Geodude":"Graveler","Graveler":"Golem","Ponyta":"Rapidash","Slowpoke":"Slowbro","Magnemite":"Magneton","Doduo":"Dodrio","Seel":"Dewgong","Grimer":"Muk","Shellder":"Cloyster","Gastly":"Haunter","Haunter":"Gengar","Drowzee":"Hypno","Krabby":"Kingler","Voltorb":"Electrode","Exeggcute":"Exeggutor","Cubone":"Marowak","Koffing":"Weezing","Rhyhorn":"Rhydon","Horsea":"Seadra","Goldeen":"Seaking","Staryu":"Starmie","Magikarp":"Gyarados","Eevee":"Vaporeon","Omanyte":"Omastar","Kabuto":"Kabutops","Dratini":"Dragonair","Dragonair":"Dragonite"};
+
+// ═══ BATTLE CONFIG ════════════════════════════════════════════════════════════
+const BATTLE_CFG={
+  vsWild: {label:"Wild Battle",   icon:"🌿",color:"var(--wild)",  aiAuto:true, bonusType:null,    catchEligible:true },
+  vsGym:  {label:"Gym Battle",   icon:"🏆",color:"var(--gym)",   aiAuto:true, bonusType:"gym",   catchEligible:false},
+  vsRocket:{label:"Rocket Battle",icon:"🚀",color:"var(--rocket)",aiAuto:true, bonusType:"rocket",catchEligible:false},
+  vsPlayer:{label:"Player Battle",icon:"⚔️",color:"var(--pvp)",   aiAuto:false,bonusType:null,    catchEligible:false},
+};
+const BONUS_PCT_HP={gym:15,rocket:10,player:10};
+const BONUS_PCT_DMG={gym:10,rocket:7,player:7};
+const EPT=1;
+
+// ═══ PLAYER STATE ═════════════════════════════════════════════════════════════
+let playerName="Trainer",playerBadges=0,badgesEarned=[],nextThreat=null,skipTurns=0,gameOver=false;
+let playerTeam=[],playerBox=[],activeBattlerIdx=0;
+function newInstance(species){
+  const base=DEX.find(p=>p.name===species);if(!base)return null;
+  return{id:Date.now()+Math.random(),species,currentHP:base.maxHP,maxHP:base.maxHP,xp:0,pointCost:getPC(species)};
+}
+function teamCost(){return playerTeam.reduce((s,p)=>s+p.pointCost,0);}
+function addToTeam(inst){
+  if(playerTeam.length>=6)return{ok:false,reason:"Party full (max 6)."};
+  const c=teamCost()+inst.pointCost;
+  if(c>getBudget(playerBadges))return{ok:false,reason:`Over budget (${c} > ${getBudget(playerBadges)} pts). Box a Pokémon first.`};
+  const bi=playerBox.indexOf(inst);if(bi>=0)playerBox.splice(bi,1);
+  playerTeam.push(inst);return{ok:true};
+}
+function moveToBox(idx){
+  const inst=playerTeam.splice(idx,1)[0];if(inst)playerBox.push(inst);
+  if(activeBattlerIdx>=playerTeam.length)activeBattlerIdx=Math.max(0,playerTeam.length-1);
+}
+function evolveTeamMember(idx,target){
+  const inst=playerTeam[idx];if(!inst)return{ok:false,reason:"Invalid."};
+  const next=target||EVOLVES_TO[inst.species];if(!next)return{ok:false,reason:"No Gen I evolution."};
+  // XP gate — Pokémon must have battled enough to earn the right to evolve
+  const xpNeed=evoXpThreshold(inst.species);
+  if(inst.xp<xpNeed)return{ok:false,reason:`${inst.species} needs ${xpNeed} XP to evolve (has ${inst.xp}). Win more battles first!`};
+  const delta=getPC(next)-inst.pointCost;
+  if(teamCost()+delta>getBudget(playerBadges))return{ok:false,reason:`Evolving exceeds budget. Box a Pokémon first.`};
+  const base=DEX.find(p=>p.name===next);
+  const ratio=inst.maxHP>0?inst.currentHP/inst.maxHP:1;
+  inst.species=next;inst.maxHP=base.maxHP;
+  inst.currentHP=Math.max(1,Math.round(ratio*base.maxHP));inst.pointCost=getPC(next);
+  inst.xp=0; // reset XP after evolving — earn toward the next stage
+  return{ok:true};
+}
+function healAll(){[...playerTeam,...playerBox].forEach(p=>{p.currentHP=p.maxHP;});}
+
+// ═══ BATTLE STATE ════════════════════════════════════════════════════════════
+let selectedType="vsGym",oppSpecies="Bulbasaur",p2Name="Rival",rocketTier="grunt",oppParty=[];
+let selectedGym=null;
+let playerMoney=1000,inventory={},selectedRoute=1,nextStakes=null;
+let battle=null,lastResult=null,showSwitchPanel=false;
+
+function makePokemon(species,bonusType=null){
+  const base=DEX.find(p=>p.name===species);if(!base)return null;
+  const hm=bonusType?(1+(BONUS_PCT_HP[bonusType]||0)/100):1;
+  const dm=bonusType?(1+(BONUS_PCT_DMG[bonusType]||0)/100):1;
+  const hp=Math.round(base.maxHP*hm);
+  return{species,name:base.name,type:base.type,maxHP:hp,hp,energy:0,legendary:!!base.legendary,
+    attacks:base.attacks.map(a=>({...a,dmg:Math.round(a.dmg*dm)}))};
+}
+// Layers 1-2: greedy — highest damage affordable move (the validated balance model)
+function aiPick(att,def){
+  let best=null,bs=-1;
+  att.attacks.forEach((a,i)=>{if(att.energy<a.cost)return;const m=mult(a.type,def.type);if(m===0)return;const s=a.dmg*m;if(s>bs){bs=s;best=i;}});
+  return best;
+}
+
+// ═══ AI ENGINE — clean greedy attacks; switching for Gym / Rocket Admin / Giovanni ═══
+// Energy is a turn-based ramp (not consumed), so greedy "best affordable move" is optimal.
+// Sophistication is expressed through SWITCHING, not move banking.
+//   Wild / Rocket Grunt → greedy, no voluntary switching
+//   Gym Leader / Rocket Admin / Giovanni → greedy + switch to exploit type matchups
+
+function canSwitch(){
+  // True for tiers allowed to voluntarily switch
+  if(battle.type==="vsGym")return true;
+  if(battle.type==="vsRocket")return battle.rocketTier!=="grunt"; // admin & giovanni
+  return false;
+}
+
+// Best raw damage a Pokémon can deal to a target at full move access (ignores energy gate;
+// used for matchup evaluation — what this 'mon is capable of against that type)
+function matchupDmg(attacker,defender){
+  let best=0;
+  attacker.attacks.forEach(a=>{const m=mult(a.type,defender.type);if(m===0)return;best=Math.max(best,a.dmg*m);});
+  return best;
+}
+
+// Decide whether the AI should switch to a benched Pokémon for a better matchup.
+// Returns party index to switch to, or -1 to stay. Switches only when the active 'mon
+// has no super-effective option AND a healthy benched 'mon does (classic type-advantage swap).
+function aiSwitchChoice(){
+  if(!canSwitch())return -1;
+  const active=battle.opp, player=battle.player;
+  const activeHasSE=active.attacks.some(a=>mult(a.type,player.type)>1);
+  if(activeHasSE)return -1; // already advantaged — keep attacking
+  // Find healthiest benched 'mon that hits the player super-effectively
+  let bestIdx=-1,bestDmg=0;
+  battle.oppParty.forEach((p,i)=>{
+    if(i===battle.oppActiveIdx||p.hp<=0)return;
+    p.attacks.forEach(a=>{
+      const m=mult(a.type,player.type);
+      if(m>1){const d=a.dmg*m;if(d>bestDmg){bestDmg=d;bestIdx=i;}}
+    });
+  });
+  // Also require the player isn't about to faint anyway (don't waste a switch — finish them)
+  const activeCanKO=active.attacks.some(a=>att_canKO(active,player,a));
+  if(activeCanKO)return -1;
+  return bestIdx;
+}
+function att_canKO(att,def,a){if(att.energy<a.cost)return false;const m=mult(a.type,def.type);if(m===0)return false;return Math.round(a.dmg*m)>=def.hp;}
+
+function setRocketTier(t){rocketTier=t;updateBattleTypeUI();}
+
+// ═══ PHASE 4: CATCHING & XP ══════════════════════════════════════════════════
+// XP earned per battle = opponent's point cost × 10 (matches balance model tiers)
+function calcXP(species){return getPC(species)*10;}
+
+// XP needed to become eligible to evolve (must also meet budget)
+// Calibrated so 3–8 battles of equivalent-tier opponents unlock the next stage
+function evoXpThreshold(species){
+  const c=getPC(species);
+  if(c<=1)return 30;   // weak stage:  ~3 easy battles
+  if(c<=2)return 60;   // basic stage: ~3 mid-tier battles
+  if(c<=3)return 120;  // mid stage:   ~4 strong battles
+  return 200;          // strong stage: ~5+ finals battles
+}
+function xpToEvolve(inst){
+  return EVOLVES_TO[inst.species]?evoXpThreshold(inst.species):null;
+}
+function canEvolveXP(inst){
+  const t=xpToEvolve(inst);return t!==null&&inst.xp>=t;
+}
+
+// Catch probability — the game's ONE allowed random element
+// Rate scales purely with HP remaining. Legendaries never appear in wild routes (event-driven only).
+const CATCH_THRESHOLD=0.50;
+function isCatchEligible(hp,max){return hp>0&&hp/max<=CATCH_THRESHOLD;}
+function calcCatchChance(opp){
+  const pct=opp.hp/opp.maxHP;
+  if(pct>CATCH_THRESHOLD)return 0;
+  return pct<=0.20?0.90:pct<=0.35?0.85:0.80; // ≤20%→90% / ≤35%→85% / ≤50%→80%
+}
+
+// Attempt a catch — uses the player's turn; the one permitted Math.random() call
+function attemptCatch(){
+  if(!battle||battle.over||battle.type!=="vsWild"||battle.turn!=="player")return;
+  const opp=battle.opp;
+  const chance=calcCatchChance(opp);
+  if(chance===0){addLog("Can't throw here — weaken the wild Pokémon first!","sys");return;}
+  if(!(inventory["Poké Ball"]>0)){addLog("Out of Poké Balls! Buy more at the Mart.","sys");return;}
+  inventory["Poké Ball"]--; if(inventory["Poké Ball"]<=0)delete inventory["Poké Ball"]; saveState();
+  battle.turnCount++;
+  const roll=Math.random(); // ← the game's single random event
+  addLog(`⚾ Threw a Poké Ball at ${opp.name}… (${Math.round(chance*100)}% chance)`,"sys");
+  if(roll<chance){
+    addLog(`🎉 Caught ${opp.name}!`,"good");
+    // Add to box at current (weakened) HP — needs Pokémon Center to restore
+    const caught=newInstance(opp.species);
+    caught.currentHP=Math.max(1,opp.hp);
+    playerBox.push(caught);
+    if(battle.stakes&&battle.stakes.win)addMoney(battle.stakes.win);
+    // XP for the catch — same as defeating it, split among present & surviving Pokémon
+    const catchXP=calcXP(opp.species);
+    const presentAlive=[...battle.currentOppPresent].map(i=>battle.playerParty[i]).filter(pp=>pp&&pp.hp>0);
+    if(presentAlive.length>0&&catchXP>0){const xpEach=Math.floor(catchXP/presentAlive.length);
+      if(xpEach>0){presentAlive.forEach(pp=>{if(pp.teamRef)pp.teamRef.xp=(pp.teamRef.xp||0)+xpEach;});
+        addLog(`⭐ +${xpEach} XP → ${presentAlive.map(pp=>pp.species).join(", ")} (catch)`,"sys");}}
+    battle.playerParty.forEach(p=>{if(p.teamRef)p.teamRef.currentHP=Math.min(p.teamRef.maxHP,Math.round(p.hp/(p.bonusRatio||1)));});
+    battle.over=true;
+    lastResult={winnerSide:"catch",playerWon:true,winnerName:"",loserName:opp.name,
+      loserHP:opp.hp,loserMaxHP:opp.maxHP,xpEarned:catchXP,catchOutcome:"success",
+      caughtSpecies:opp.species,catchEligible:false,turns:battle.turnCount,battleLabel:battle.cfg.label};
+    renderBattle();setTimeout(()=>navigate("result"),900);
+  } else {
+    const msg=["broke free!","escaped the ball!","knocked the ball away!"][Math.floor(Math.random()*3)];
+    addLog(`${opp.name} ${msg}`,"miss");
+    endTurn(); // opponent retaliates
+  }
+}
+
+// ═══ NAVIGATION ══════════════════════════════════════════════════════════════
+function navigate(to){if(typeof stopHostPoll==="function")stopHostPoll();if(typeof stopTurnPoll==="function"&&to!=="board"){stopTurnPoll();stopBoardTicker();}
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  const el=document.getElementById("screen-"+to);if(el)el.classList.add("active");
+  if(to==="landing"){checkSavedSession();}
+  if(to==="team"){renderTeam();renderSessionPanel();renderWallet();renderItems();saveState();}
+  if(to==="board"){clearDuelOnExit();buildBoard();renderBoard();applyBoardZoom();setupPan();setTimeout(recenterBoard,30);startTurnPoll();startBoardTicker();if(pendingWalk&&!walking)setTimeout(resumeWalk,350);}
+  if(to==="setup"){renderStarterPick();}
+  if(to==="battleSelect")renderBattleSelect();
+  if(to==="battle")renderBattle();
+  if(to==="result")renderResult();
+  if(to==="routecard"){updateRcInfo();}
+  if(to==="encounter"){renderRouteToggle("enc-route-toggle","enc");renderEncounter(null);renderWallet();}
+  if(to==="mart"){renderMart();}
+}
+
+// ═══ BATTLE ENGINE ═══════════════════════════════════════════════════════════
+function startBattle(){
+  if(playerTeam.length===0){alert("Add Pokémon to your party first.");return;}
+  if(activeBattlerIdx>=playerTeam.length)activeBattlerIdx=0;
+  if(playerTeam[activeBattlerIdx].currentHP<=0){const a=playerTeam.findIndex(pp=>pp.currentHP>0);if(a>=0)activeBattlerIdx=a;} // fainted lead → next alive
+  const cfg=BATTLE_CFG[selectedType];
+  showSwitchPanel=false;
+  // Build full party as battle copies, preserving current HP
+  const PHM=1+(BONUS_PCT_HP.player||0)/100; // trainer buff for the player's team
+  const party=playerTeam.map(inst=>{
+    const p=makePokemon(inst.species,"player");
+    p.hp=Math.min(p.maxHP,Math.round(inst.currentHP*PHM)); // preserve HP fraction under the buff
+    p.bonusRatio=PHM; p.teamRef=inst;
+    return p;
+  });
+  // Active battler is always index 0 in party (reorder so activeBattlerIdx is first)
+  if(activeBattlerIdx>0){const temp=party[0];party[0]=party[activeBattlerIdx];party[activeBattlerIdx]=temp;}
+  const player=party[0];
+  player.participated=true; // lead always participates
+  // Build opponent party — uses oppParty list if any, else the single dropdown pick
+  const oppSpeciesList=(oppParty.length>0)?oppParty.slice():[oppSpecies];
+  const appliedBonus=(selectedType==="vsGym"&&selectedGym)?"gym":(selectedType==="vsPlayer")?"player":null; // gym leaders → gym buff; PvP → both sides get player buff
+  const oParty=oppSpeciesList.map(sp=>{const o=makePokemon(sp,appliedBonus);o.energy=1;return o;});
+  const opp=oParty[0];
+  player.energy=EPT;
+  battle={type:selectedType,cfg,playerParty:party,activePartyIdx:0,player,
+    oppParty:oParty,oppActiveIdx:0,opp,xpAccumulated:0,
+    currentOppPresent:new Set([0]), // tracks which player party indices were on-field vs current opponent
+    awaitingSwitch:false,turn:"player",over:false,log:[],turnCount:0,p2Name,
+    rocketTier,stakes:(nextStakes||{win:0,lose:0}),gymKey:(selectedType==="vsGym"?selectedGym:null),threatWin:(nextThreat||0)}; // snapshot tier, stakes, gym, rocket-threat reward
+  nextStakes=null; nextThreat=null;
+  lastResult=null;
+  addLog(`${cfg.icon} ${cfg.label} — ${player.name} vs ${opp.name}`,"sys");
+  if(oParty.length>1)addLog(`Opponent party: ${oParty.map(p=>p.name).join(", ")}`,"sys");
+  if(appliedBonus){const hp=BONUS_PCT_HP[appliedBonus],dm=BONUS_PCT_DMG[appliedBonus];addLog(`Gym Leader bonus: +${hp}% HP / +${dm}% dmg`,"sys");}
+  addLog(`— ${player.name} ⚡${player.energy} goes first —`,"sys");
+  navigate("battle");
+}
+
+function addLog(msg,cls=""){
+  if(!battle)return;
+  battle.log.push({msg,cls});
+  const el=document.getElementById("battle-log");
+  if(el){el.innerHTML+=`<div class="${cls}">${msg}</div>`;el.scrollTop=el.scrollHeight;}
+}
+
+function useMove(side,i){
+  if(remoteDuel){ if(side==="player"&&battle&&battle.turn==="player"&&!battle.over)sendDuelInput({type:"move",idx:i}); return; }
+  if(!battle||battle.over||battle.awaitingSwitch||battle.turn!==side)return;
+  const att=side==="player"?battle.player:battle.opp;
+  const def=side==="player"?battle.opp:battle.player;
+  const a=att.attacks[i];if(att.energy<a.cost)return;
+  const r=resolve(att,def,a);
+  let msg=`${att.name} → ${a.name}`,cls="";
+  if(r.immune){msg+=" — immune!";cls="miss";}
+  else{
+    const mt=r.m===1.5?" ×1.5 SE":r.m===.75?" ×0.75 NVE":"";
+    msg+=` ${r.dmg} dmg${mt}`;def.hp=Math.max(0,def.hp-r.dmg);cls=r.m===1.5?"crit":"";
+  }
+  addLog(msg,cls);battle.turnCount++;
+  if(def.hp<=0){
+    addLog(`${def.name} fainted!`,"ko");
+    if(side==="player") handleOppFaint();   // opponent's Pokémon fainted
+    else handlePlayerFaint();               // player's Pokémon fainted
+    return;
+  }
+  endTurn();
+}
+
+function handleOppFaint(){
+  // ── Award XP for this KO immediately ──────────────────────────────────────
+  // Eligible: player Pokémon that were on the field vs this opponent AND are alive right now.
+  // "On the field" = in currentOppPresent (set when they were sent out vs this opponent).
+  // Fainted Pokémon are in the set but have hp=0, so they're naturally excluded.
+  const koXP=calcXP(battle.opp.species);
+  battle.xpAccumulated=(battle.xpAccumulated||0)+koXP;
+  const presentAlive=[...battle.currentOppPresent]
+    .map(i=>battle.playerParty[i])
+    .filter(p=>p&&p.hp>0);
+  if(presentAlive.length>0&&koXP>0){
+    const xpEach=Math.floor(koXP/presentAlive.length);
+    if(xpEach>0){
+      presentAlive.forEach(p=>{if(p.teamRef)p.teamRef.xp=(p.teamRef.xp||0)+xpEach;});
+      const names=presentAlive.map(p=>p.species).join(", ");
+      addLog(`⭐ +${xpEach} XP → ${names}${presentAlive.length>1?" (split)":""}`, "sys");
+    }
+  }
+  // ── Check if opponent has more Pokémon ─────────────────────────────────────
+  const survivors=battle.oppParty.filter((p,i)=>i!==battle.oppActiveIdx&&p.hp>0);
+  if(survivors.length===0){
+    // All opponent Pokémon down — player wins
+    computeResult("player");renderBattle();setTimeout(()=>navigate("result"),1100);return;
+  }
+  // Choose replacement: switching tiers pick best matchup; others send next in order
+  let nextIdx=-1;
+  if(canSwitch()){
+    let bestScore=-Infinity;
+    battle.oppParty.forEach((p,i)=>{
+      if(i===battle.oppActiveIdx||p.hp<=0)return;
+      const score=matchupDmg(p,battle.player)-matchupDmg(battle.player,p)*0.5;
+      if(score>bestScore){bestScore=score;nextIdx=i;}
+    });
+  } else {
+    nextIdx=battle.oppParty.findIndex((p,i)=>i!==battle.oppActiveIdx&&p.hp>0);
+  }
+  if(battle.type==="vsPlayer")nextIdx=battle.oppParty.findIndex((p,i)=>i!==battle.oppActiveIdx&&p.hp>0);
+  performOppSwitch(nextIdx,true);
+}
+
+function performOppSwitch(idx,forced=false){
+  const prev=battle.opp;
+  battle.oppActiveIdx=idx;
+  battle.opp=battle.oppParty[idx];
+  battle.opp.energy=EPT;
+  battle.currentOppPresent=new Set([battle.activePartyIdx]); // fresh presence set for new opponent
+  const who=battle.type==="vsPlayer"?battle.p2Name:battle.cfg.label.split(" ")[0];
+  addLog(`${who} ${forced?"sent out":"switched to"} ${battle.opp.name}!`,"sw");
+  if(forced){
+    // Replacement comes in and takes the opponent's turn (symmetric with player forced switch)
+    battle.turn="opponent";renderBattle();
+    if(battle.cfg.aiAuto&&!battle.over)setTimeout(aiTurn,650);
+  } else {
+    // Voluntary switch uses the opponent's turn — player goes next
+    battle.turnCount++;endTurn();
+  }
+}
+
+function handlePlayerFaint(){
+  const alive=battle.playerParty.filter((p,i)=>i!==battle.activePartyIdx&&p.hp>0);
+  if(alive.length===0){
+    addLog("All your Pokémon have fainted. You lose!","ko");
+    computeResult("opponent");setTimeout(()=>navigate("result"),1100);return;
+  }
+  battle.awaitingSwitch=true;
+  showSwitchPanel=false;
+  addLog("Choose your next Pokémon!","sys");
+  renderBattle();
+}
+
+function performSwitch(partyIdx,forced=false){
+  if(remoteDuel){ if(battle&&battle.playerParty[partyIdx]&&battle.playerParty[partyIdx].hp>0)sendDuelInput({type:"switch",idx:partyIdx}); return; }
+  if(partyIdx===battle.activePartyIdx&&!forced)return;
+  if(battle.playerParty[partyIdx].hp<=0)return;
+  const prev=battle.player;
+  battle.activePartyIdx=partyIdx;
+  battle.player=battle.playerParty[partyIdx];
+  battle.player.participated=true;
+  battle.currentOppPresent.add(partyIdx); // present vs current opponent from this turn on
+  battle.player.energy=EPT;
+  battle.awaitingSwitch=false;showSwitchPanel=false;
+  addLog(`${playerName} withdrew ${prev.name} and sent in ${battle.player.name}!`,"sw");
+  if(forced){
+    // Forced switch after faint — player gets to act
+    battle.turn="player";renderBattle();
+  } else {
+    // Voluntary switch — uses the turn, opponent goes next
+    battle.turnCount++;endTurn();
+  }
+}
+
+function skipTurn(side){
+  if(remoteDuel){ if(side==="player"&&battle&&battle.turn==="player"&&!battle.over)sendDuelInput({type:"skip"}); return; }
+  if(!battle||battle.over||battle.awaitingSwitch||battle.turn!==side)return;
+  const p=side==="player"?battle.player:battle.opp;
+  addLog(`${p.name} skips — charges energy.`,"sys");battle.turnCount++;endTurn();
+}
+
+function endTurn(){
+  battle.turn=battle.turn==="player"?"opponent":"player";
+  const next=battle.turn==="player"?battle.player:battle.opp;
+  next.energy=Math.min(6,next.energy+EPT);
+  addLog(`— ${next.name} ⚡${next.energy} —`,"sys");renderBattle();
+  if(battle.turn==="opponent"&&battle.cfg.aiAuto&&!battle.over)setTimeout(aiTurn,650);
+}
+
+function aiTurn(){
+  if(!battle||battle.over)return;
+  // Switching tiers: consider swapping to a type-advantaged Pokémon first
+  const sw=aiSwitchChoice();
+  if(sw>=0){performOppSwitch(sw,false);return;}
+  // Clean greedy attack (AI never skips — skipping is strictly worse under ramp energy)
+  const i=aiPick(battle.opp,battle.player);
+  if(i===null){addLog(`${battle.opp.name} has no usable move.`,"sys");endTurn();}
+  else useMove("opponent",i);
+}
+
+function computeResult(winnerSide){
+  battle._winner=winnerSide; battle.over=true;
+  const winner=winnerSide==="player"?battle.player:battle.opp;
+  const loser=winnerSide==="player"?battle.opp:battle.player;
+  const playerWon=winnerSide==="player";
+  // Persist HP back to team instances (XP already distributed per KO in handleOppFaint)
+  battle.playerParty.forEach(p=>{if(p.teamRef)p.teamRef.currentHP=Math.min(p.teamRef.maxHP,Math.round(p.hp/(p.bonusRatio||1)));});
+  // Money stakes (card battles & wild encounters & PvP — aggressor side)
+  if(battle.stakes){ if(playerWon) addMoney(battle.stakes.win); else if(battle.stakes.lose) addMoney(-battle.stakes.lose); }
+  // PvP: settle the defender's side asynchronously (winner takes $150; loser skips 2)
+  if(battle.type==="vsPlayer"&&pvpTarget&&!liveDuel){ // async fallback only; live duels settle on the defender's device
+    if(playerWon){ queuePvp(pvpTarget,-150,2); } else { queuePvp(pvpTarget,150,0); }
+    pvpTarget=null;
+  }
+  // Auto-badge: beating a gym (not a card trainer) grants its badge once
+  let badgeEarned=null;
+  if(playerWon&&battle.gymKey&&GYM_CONFIGS[battle.gymKey]&&!badgesEarned.includes(battle.gymKey)){
+    badgesEarned.push(battle.gymKey); playerBadges=badgesEarned.length;
+    badgeEarned=GYM_CONFIGS[battle.gymKey].badge; bumpGym(battle.gymKey); saveState();
+    if(playerBadges>=3&&!gameOver){gameOver=true;setTimeout(()=>alert("🏆 "+playerName+" earned a 3rd badge — you are the CHAMPION! The game is over."),600);}
+  }
+  // Rocket threat reward (e.g. Grunt Ambush → −1 on win); a Rocket loss pushes threat the other way
+  if(battle.threatWin){ if(playerWon)changeRocket(battle.threatWin); else changeRocket(1); }
+  // Board battle loss → teleported to Viridian, healed, and skip 2 turns
+  if(!playerWon&&battleReturnTo==="board"){
+    playerCell="T:viridian"; playerTeam.forEach(p=>p.currentHP=p.maxHP); skipTurns=2; pendingWalk=null; saveState();
+  }
+  lastResult={winnerSide,playerWon,winnerName:winner.name,loserName:loser.name,
+    loserHP:loser.hp,loserMaxHP:loser.maxHP,
+    xpTotal:battle.xpAccumulated||0, // display only — already awarded
+    catchOutcome:null,caughtSpecies:null, badgeEarned,
+    catchEligible:battle.cfg.catchEligible&&isCatchEligible(loser.hp,loser.maxHP),
+    turns:battle.turnCount,battleLabel:battle.cfg.label};
+}
+
+// ═══ RENDERING ═══════════════════════════════════════════════════════════════
+function hpColor(pct){return pct>50?"var(--good)":pct>22?"var(--accent)":"var(--bad)";}
+function renderPips(el,e){el.innerHTML=Array.from({length:6},(_,i)=>`<span class="pip${i<e?" on":""}"></span>`).join("");}
+
+function renderCombatant(nameEl,typeEl,hpEl,hpFill,pipsEl,movesEl,poke,side){
+  nameEl.textContent=poke.name;
+  typeEl.style.background=`var(--t-${poke.type})`;typeEl.textContent=poke.type.slice(0,3).toUpperCase();
+  const pct=Math.max(0,poke.hp)/poke.maxHP*100;
+  hpEl.innerHTML=`<span style="color:var(--ink)">${Math.max(0,poke.hp)}</span> / ${poke.maxHP} HP`;
+  hpFill.style.width=pct+"%";hpFill.style.background=hpColor(pct);
+  renderPips(pipsEl,poke.energy);
+  const isPlayerTurn=battle&&battle.turn==="player"&&!battle.over&&!battle.awaitingSwitch;
+  const isOppTurn=battle&&battle.turn==="opponent"&&!battle.over&&!battle.awaitingSwitch;
+  const isPvP=battle&&battle.type==="vsPlayer";
+  const canAct=side==="player"?isPlayerTurn:(isPvP?isOppTurn:false);
+  movesEl.innerHTML=poke.attacks.map((a,i)=>{
+    const canUse=canAct&&poke.energy>=a.cost;
+    return `<button class="move" data-side="${side}" data-i="${i}" ${canUse?"":"disabled"}><span>${a.name}</span><span class="meta">⚡${a.cost} · ${a.dmg} · ${a.type.slice(0,3).toUpperCase()}</span></button>`;
+  }).join("");
+  movesEl.querySelectorAll("button.move").forEach(b=>b.onclick=()=>useMove(b.dataset.side,+b.dataset.i));
+}
+
+function renderBenchMinis(containerEl, forForced=false){
+  if(!battle||!containerEl)return;
+  let html="";
+  battle.playerParty.forEach((p,i)=>{
+    if(i===battle.activePartyIdx)return;
+    const fainted=p.hp<=0;
+    const hpPct=p.maxHP>0?p.hp/p.maxHP*100:0;
+    const base=DEX.find(b=>b.name===p.species);
+    const type=base?.type||"Normal";
+    const abbr=p.species.replace(/[^a-zA-Z]/g,'').slice(0,3).toUpperCase();
+    const onClick=fainted?"":`onclick="performSwitch(${i},${forForced})"`;
+    html+=`<div class="bench-mini ${fainted?"fainted":""}" ${onClick} style="${fainted?"":"cursor:pointer"}">
+      <div class="bench-sprite-wrap" data-species="${p.species}" style="width:36px;height:36px;flex-shrink:0;position:relative">
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--t-${type});display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:800;font-size:10px;color:rgba(255,255,255,.9);position:absolute;inset:0">${abbr}</div>
+        <img data-src="${spriteUrl(p.species)}" style="position:absolute;inset:0;width:36px;height:36px;object-fit:contain;image-rendering:pixelated;display:none">
+      </div>
+      <div class="bench-mini-info">
+        <div class="bench-mini-name">${p.species}${fainted?" 💤":""}</div>
+        <div class="hpbar" style="height:5px;margin:3px 0"><div class="hpfill" style="width:${hpPct}%;background:${hpColor(hpPct)}"></div></div>
+        <div class="bench-mini-hp">${p.hp}/${p.maxHP} HP</div>
+      </div>
+      ${!fainted?'<span style="color:var(--accent);font-size:18px;flex-shrink:0">›</span>':''}
+    </div>`;
+  });
+  containerEl.innerHTML=html||"<div style='font-family:var(--mono);font-size:11px;color:var(--ink-dim)'>No Pokémon available to switch.</div>";
+  // Attempt real sprites for bench entries
+  containerEl.querySelectorAll(".bench-sprite-wrap img").forEach(img=>{
+    const url=img.dataset.src;if(!url)return;
+    const t=new Image();t.onload=()=>{img.src=url;img.style.display="block";};t.src=url;
+  });
+}
+
+function renderBattle(){
+  if(!battle)return;
+  if(duelRole==="aggressor")broadcastDuel();
+  const cfg=battle.cfg;
+  // Context badge
+  const badge=document.getElementById("ctx-badge");
+  badge.innerHTML=`${cfg.icon} ${cfg.label}`;badge.style.color=cfg.color;badge.style.borderColor=cfg.color;
+  // Turn label
+  const tl=document.getElementById("turn-label");
+  if(battle.over){tl.textContent="Battle over";tl.className="turn-indicator";}
+  else if(battle.awaitingSwitch){tl.textContent="Choose next Pokémon";tl.className="turn-indicator active";}
+  else{
+    const isP=battle.turn==="player";
+    const name=isP?playerName:(battle.type==="vsPlayer"?battle.p2Name:battle.opp.name);
+    tl.textContent=`${name}'s turn`;tl.className="turn-indicator"+(isP?" active":"");
+  }
+  // Sprites (type-circle always shows, real image loads async)
+  renderSprite(document.getElementById("p-sprite-wrap"),battle.player.species,68);
+  renderSprite(document.getElementById("o-sprite-wrap"),battle.opp.species,68);
+  // Player panel
+  renderCombatant(
+    document.getElementById("p-name"),document.getElementById("p-type"),
+    document.getElementById("p-hp"),document.getElementById("p-hpfill"),
+    document.getElementById("p-pips"),document.getElementById("p-moves"),
+    battle.player,"player");
+  // Party dots
+  const dots=document.getElementById("p-party-dots");
+  dots.innerHTML=battle.playerParty.map((p,i)=>{
+    const cls=p.hp<=0?"fainted":i===battle.activePartyIdx?"active":"benched";
+    return `<div class="pdot ${cls}" title="${p.species}: ${p.hp}/${p.maxHP} HP"></div>`;
+  }).join("");
+  // Switch / skip controls vs forced-switch overlay
+  const controls=document.getElementById("p-controls");
+  const forcedDiv=document.getElementById("p-forced-switch");
+  if(battle.awaitingSwitch){
+    controls.style.display="none";forcedDiv.style.display="block";
+    renderBenchMinis(document.getElementById("p-forced-list"),true);
+  } else {
+    controls.style.display="block";forcedDiv.style.display="none";
+    const isPlayerTurn=battle.turn==="player"&&!battle.over;
+    const pSkip=document.getElementById("p-skip");
+    pSkip.style.display=isPlayerTurn?"block":"none";
+    pSkip.onclick=()=>skipTurn("player");
+    // Throw Ball — vsWild only, when opponent HP ≤ 30%
+    const ballBtn=document.getElementById("p-throw-ball");
+    const canThrow=isPlayerTurn&&battle.type==="vsWild"&&isCatchEligible(battle.opp.hp,battle.opp.maxHP);
+    ballBtn.style.display=canThrow?"block":"none";
+    if(canThrow){
+      const ch=calcCatchChance(battle.opp), balls=inventory["Poké Ball"]||0;
+      ballBtn.textContent=`⚾ Throw Poké Ball (${Math.round(ch*100)}%) · ${balls} left`;
+      ballBtn.disabled=balls<=0; ballBtn.style.opacity=balls<=0?"0.5":"1";
+      ballBtn.onclick=attemptCatch;
+    }
+    // Voluntary switch button (only if party has live bench members)
+    const hasBench=battle.playerParty.some((p,i)=>i!==battle.activePartyIdx&&p.hp>0);
+    const swBtn=document.getElementById("p-switch-toggle");
+    const benchPanel=document.getElementById("p-bench-panel");
+    swBtn.style.display=isPlayerTurn&&hasBench?"block":"none";
+    swBtn.textContent=showSwitchPanel?"✕ Cancel switch":"⟲ Switch Pokémon";
+    swBtn.onclick=()=>{showSwitchPanel=!showSwitchPanel;renderBattle();};
+    if(showSwitchPanel&&isPlayerTurn){
+      benchPanel.style.display="block";
+      renderBenchMinis(document.getElementById("p-bench-list"),false);
+    } else benchPanel.style.display="none";
+  }
+  // Opponent panel
+  document.getElementById("opp-card-title").textContent=(battle.type==="vsPlayer"||battle.type==="vsGym")?battle.p2Name+"'s Pokémon":cfg.label.split(" ")[0]+" Pokémon";
+  renderCombatant(
+    document.getElementById("o-name"),document.getElementById("o-type"),
+    document.getElementById("o-hp"),document.getElementById("o-hpfill"),
+    document.getElementById("o-pips"),document.getElementById("o-moves"),
+    battle.opp,"opponent");
+  // Opponent bonus badge
+  const bb=document.getElementById("o-bonus-badge");
+  if(cfg.bonusType){bb.style.display="inline-flex";bb.className="badge-pill";bb.style.color=cfg.color;bb.style.borderColor=cfg.color;bb.textContent=cfg.bonusType==="gym"?"Trainer Bonus":"Grunt Bonus";}
+  else bb.style.display="none";
+  // Opponent party dots (only meaningful when opponent has >1 Pokémon)
+  const odots=document.getElementById("o-party-dots");
+  if(battle.oppParty.length>1){
+    odots.innerHTML=battle.oppParty.map((p,i)=>{
+      const c=p.hp<=0?"fainted":i===battle.oppActiveIdx?"active":"benched";
+      return `<div class="pdot ${c}" title="${p.species}: ${p.hp}/${p.maxHP} HP"></div>`;
+    }).join("");
+  } else odots.innerHTML="";
+  // Skip / pass for opponent side
+  const oSkip=document.getElementById("o-skip");
+  const canOSkip=battle.turn==="opponent"&&battle.type==="vsPlayer"&&!battle.over&&!battle.awaitingSwitch;
+  oSkip.style.display=canOSkip?"block":"none";oSkip.onclick=()=>skipTurn("opponent");
+  const ph=document.getElementById("pass-hint"),pn=document.getElementById("pass-name");
+  if(battle.type==="vsPlayer"&&battle.turn==="opponent"&&!battle.over&&!battle.awaitingSwitch){pn.textContent=battle.p2Name;ph.style.display="block";}
+  else ph.style.display="none";
+}
+
+// ═══ TEAM MANAGER RENDERING ══════════════════════════════════════════════════
+function renderTeam(){
+  const cost=teamCost(),bgt=getBudget(playerBadges);
+  document.getElementById("team-trainer-name").textContent=playerName;
+  document.getElementById("team-badge-info").textContent=`${playerBadges} badge${playerBadges!==1?"s":""} · Budget ${bgt} pts${badgesEarned.length?" · "+badgesEarned.map(k=>GYM_CONFIGS[k]?GYM_CONFIGS[k].badge.replace(" Badge",""):k).join(", "):""}`;
+  document.getElementById("budget-pts").textContent=`${cost} / ${bgt} pts`;
+  document.getElementById("budget-pts").style.color=cost>bgt?"var(--bad)":cost/bgt>.85?"var(--accent)":"var(--ink)";
+  const fill=document.getElementById("budget-fill");
+  fill.style.width=Math.min(100,bgt>0?cost/bgt*100:0)+"%";
+  fill.style.background=cost>bgt?"var(--bad)":cost/bgt>.85?"var(--accent)":"var(--good)";
+  document.getElementById("team-count").textContent=`(${playerTeam.length} / 6)`;
+  // Team grid
+  const tg=document.getElementById("team-grid");
+  const slots=[];
+  for(let i=0;i<6;i++){
+    const inst=playerTeam[i];
+    if(!inst){slots.push(`<div class="team-slot empty-slot">Empty slot</div>`);continue;}
+    const isActive=i===activeBattlerIdx;
+    const hpPct=inst.maxHP>0?inst.currentHP/inst.maxHP*100:0;
+    const evo=EVOLVES_TO[inst.species];const isEevee=inst.species==="Eevee";
+    const evoDelta=evo?getPC(evo)-inst.pointCost:0;
+    const xpNeed=xpToEvolve(inst);
+    const xpReady=canEvolveXP(inst);
+    const budgetOk=evo&&(teamCost()+evoDelta<=bgt);
+    const canEvo=evo&&xpReady&&budgetOk;
+    const evoLabel=isEevee?"Evolve (Stone)":evo?`→ ${evo} (+${evoDelta}pt)`:"(Max evo)";
+    const evoDisabledReason=!evo?"":(xpReady&&!budgetOk?"Over budget":(!xpReady?`Need ${xpNeed} XP`:""));
+    slots.push(`<div class="team-slot${isActive?" active-slot":""}">
+      <div id="ts-sprite-${i}" style="width:52px;height:52px;margin:0 auto 4px"></div>
+      <div class="slot-name">${inst.species}</div>
+      <div class="slot-meta">${inst.pointCost}pt</div>
+      <div class="hpbar" style="margin:4px 0"><div class="hpfill" style="width:${hpPct}%;background:${hpColor(hpPct)}"></div></div>
+      <div class="slot-meta">${inst.currentHP}/${inst.maxHP} HP</div>
+      ${xpNeed?`
+        <div style="font-family:var(--mono);font-size:9px;color:${xpReady?"var(--good)":"var(--ink-dim)"};margin-top:3px">
+          ${xpReady?"✨ XP ready":"XP:"} ${inst.xp} / ${xpNeed}
+        </div>
+        <div class="hpbar" style="height:4px;margin:2px 0"><div class="hpfill" style="width:${Math.min(100,xpNeed>0?inst.xp/xpNeed*100:100)}%;background:var(--pvp)"></div></div>
+      `:`<div class="slot-meta">XP: ${inst.xp}</div>`}
+      ${isActive?'<div class="active-badge">⚡ ACTIVE</div>':''}
+      <div class="slot-btns">
+        ${isActive?'':`<button onclick="setActive(${i})">Set Active</button>`}
+        ${evo?`<button onclick="doEvolve(${i})" ${canEvo?"":"disabled"} title="${evoDisabledReason}">${evoLabel}</button>`:'<button disabled>Max evo</button>'}
+        <button onclick="doMoveToBox(${i})">→ Box</button>
+      </div>
+    </div>`);
+  }
+  tg.innerHTML=slots.join("");
+  playerTeam.forEach((_,i)=>{const el=document.getElementById("ts-sprite-"+i);if(el&&playerTeam[i])renderSprite(el,playerTeam[i].species,52);});
+  // Box
+  document.getElementById("box-count").textContent=`(${playerBox.length})`;
+  const bl=document.getElementById("box-list"),be=document.getElementById("box-empty");
+  if(playerBox.length===0){bl.innerHTML="";be.style.display="block";return;}
+  be.style.display="none";
+  bl.innerHTML=playerBox.map((inst,i)=>{
+    const c2=teamCost()+inst.pointCost,canAdd=playerTeam.length<6&&c2<=getBudget(playerBadges);
+    const base=DEX.find(p=>p.name===inst.species);const type=base?.type||"Normal";
+    const hpPct=inst.maxHP>0?inst.currentHP/inst.maxHP*100:0;
+    return`<div class="box-row">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="type-chip" style="background:var(--t-${type})">${type.slice(0,3).toUpperCase()}</span>
+        <span style="font-family:var(--disp);font-weight:600;font-size:13px">${inst.species}</span>
+        <span class="badge-pill" style="color:var(--ink-dim);border-color:var(--line2)">${inst.pointCost}pt</span>
+        <span class="hpnum">${inst.currentHP}/${inst.maxHP}</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="doAddToTeam(${i})" ${canAdd?"":"disabled"}>→ Team</button>
+    </div>`;
+  }).join("");
+}
+
+function setActive(i){activeBattlerIdx=i;renderTeam();}
+function doMoveToBox(i){moveToBox(i);renderTeam();}
+function doAddToTeam(bi){const inst=playerBox[bi];if(!inst)return;const r=addToTeam(inst);if(!r.ok){alert(r.reason);return;}renderTeam();}
+function doEvolve(i){
+  const inst=playerTeam[i];if(!inst)return;
+  if(inst.species==="Eevee"){
+    const c=prompt("Choose Eevee evolution:\n1 = Vaporeon\n2 = Jolteon\n3 = Flareon");
+    const m={"1":"Vaporeon","2":"Jolteon","3":"Flareon"};
+    const t=m[c?.trim()];if(!t){alert("Cancelled.");return;}
+    const r=evolveTeamMember(i,t);if(!r.ok){alert(r.reason);return;}
+  } else {const r=evolveTeamMember(i);if(!r.ok){alert(r.reason);return;}}
+  renderTeam();
+}
+
+function renderBattleSelect(){
+  if(activeBattlerIdx>=playerTeam.length)activeBattlerIdx=0;
+  const m=playerTeam[activeBattlerIdx];
+  document.getElementById("bs-name").textContent=m?m.species:"No Pokémon";
+  document.getElementById("bs-info").textContent=m?`${DEX.find(p=>p.name===m.species)?.type||""} · ${m.currentHP}/${m.maxHP} HP · ${m.pointCost}pt`:"";
+  const bsWrap=document.getElementById("bs-sprite-wrap");
+  if(m)renderSprite(bsWrap,m.species,48);else bsWrap.innerHTML="";
+  renderOppParty();
+  updateBattleTypeUI();
+}
+
+function renderResult(){
+  if(!lastResult)return;
+  const r=lastResult;
+  const hero=document.getElementById("result-hero");
+  // Catch outcome takes priority over win/loss display
+  if(r.catchOutcome==="success"){
+    hero.className="result-hero win";
+    document.getElementById("result-icon").textContent="⚾";
+    document.getElementById("result-heading").textContent=`${r.caughtSpecies} caught!`;
+    document.getElementById("result-sub").textContent=`Added to your Box at ${r.loserHP}/${r.loserMaxHP} HP. Visit the Team Manager to add it to your party.`;
+    document.getElementById("stats-grid").innerHTML=[
+      {v:r.caughtSpecies,k:"Caught"},
+      {v:`${r.loserHP}/${r.loserMaxHP}`,k:"HP when caught"},
+      {v:r.turns,k:"Turns"},
+      {v:getPC(r.caughtSpecies)+"pt",k:"Point cost"},
+    ].map(s=>`<div class="stat-box"><div class="sv">${s.v}</div><div class="sk">${s.k}</div></div>`).join("");
+    document.getElementById("catch-notice").className="catch-notice";
+    return;
+  }
+  document.getElementById("result-icon").textContent=r.playerWon?"⚡":"💫";
+  hero.className="result-hero "+(r.playerWon?"win":"lose");
+  document.getElementById("result-heading").textContent=r.playerWon?`${playerName} wins!`:`${playerName} lost`;
+  document.getElementById("result-sub").textContent=r.playerWon?`${r.winnerName} defeated ${r.loserName}`:`${r.loserName} was defeated`;
+  if(r.badgeEarned)document.getElementById("result-sub").textContent=`🏅 ${r.badgeEarned} earned! Budget is now ${getBudget(playerBadges)} pts.`;
+  const xpDisplay=r.xpTotal>0?`+${r.xpTotal} XP`:"—";
+  const xpSub=r.xpTotal>0?"distributed per KO · see team":"";
+  document.getElementById("stats-grid").innerHTML=[
+    {v:r.battleLabel.split(" ")[0],k:"Battle Type"},{v:r.turns,k:"Turns"},
+    {v:`${r.loserHP}/${r.loserMaxHP}`,k:`${r.loserName} HP`},
+    {v:xpDisplay,k:"XP Awarded",sub:xpSub},
+  ].map(s=>`<div class="stat-box"><div class="sv">${s.v}</div><div class="sk">${s.k}</div>${s.sub?`<div style="font-family:var(--mono);font-size:9px;color:var(--ink-dim);margin-top:2px">${s.sub}</div>`:""}</div>`).join("");
+  document.getElementById("catch-notice").className="catch-notice"+(r.catchEligible?" show":"");
+}
+
+// ═══ UI SETUP ════════════════════════════════════════════════════════════════
+function buildSelect(el,currentVal,noLegendaries=false){
+  const reg=DEX.filter(p=>!p.legendary),leg=DEX.filter(p=>p.legendary);
+  const opt=p=>`<option value="${p.name}"${p.name===currentVal?" selected":""}>${p.legendary?"✦ ":""}${p.name} (${p.type}, ${p.maxHP}HP, ${getPC(p.name)}pt)</option>`;
+  const total=noLegendaries?reg.length:DEX.length;
+  let html=`<option value="">— Choose (${total}) —</option><optgroup label="Gen I (${reg.length})">${reg.map(opt).join("")}</optgroup>`;
+  if(!noLegendaries)html+=`<optgroup label="✦ Legendaries (${leg.length})">${leg.map(opt).join("")}</optgroup>`;
+  el.innerHTML=html;
+}
+const ROCKET_GRUNTS={
+  low:["Rattata","Ekans","Zubat"],     // Threat 0–2 (1pt)
+  mid:["Koffing","Drowzee","Golbat"],  // Threat 3–5 (2pt)
+  high:["Arbok","Weezing","Muk"],      // Threat 6–7 (3pt)
+};
+function rocketGruntForThreat(){
+  const t=(typeof rocketLevel==="number")?rocketLevel:0;
+  const band = t>=6?"high" : t>=3?"mid" : "low";
+  const pool=ROCKET_GRUNTS[band];
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+const GYM_CONFIGS={
+  pewter:{name:"Pewter",leader:"Brock",icon:"🗿",type:"Rock",party:["Geodude","Onix"],badge:"Boulder Badge"},
+  cerulean:{name:"Cerulean",leader:"Misty",icon:"💧",type:"Water",party:["Staryu","Psyduck","Starmie"],badge:"Cascade Badge"},
+  vermilion:{name:"Vermilion",leader:"Lt. Surge",icon:"⚡",type:"Electric",party:["Voltorb","Magneton","Raichu"],badge:"Thunder Badge"},
+};
+function renderGymCards(){
+  const el=document.getElementById("gym-cards");if(!el)return;
+  el.innerHTML=Object.entries(GYM_CONFIGS).map(([key,g])=>{
+    const sel=selectedGym===key;
+    const typeColor=`var(--t-${g.type})`;
+    return`<div class="gym-card${sel?" sel":""}" onclick="selectGym('${key}')" style="${sel?"border-color:var(--gym)":""}">
+      <div class="gym-icon">${g.icon}</div>
+      <div class="gym-lname">${g.name}</div>
+      <div class="gym-leader" style="color:${typeColor}">${g.leader}</div>
+      <div class="gym-party">${g.party.join(" · ")}</div>
+      <div class="gym-badge">${g.badge}</div>
+    </div>`;
+  }).join("");
+}
+function selectGym(key){
+  const g=GYM_CONFIGS[key];
+  selectedGym=key;oppParty=g.party.slice();oppSpecies=g.party[0];p2Name=g.leader;
+  renderGymCards();
+}
+function updateBattleTypeUI(){
+  const bn=document.getElementById("bonus-note");
+  const pvp=document.getElementById("pvp-name-field");
+  const pb=document.getElementById("opp-party-builder");
+  const gp=document.getElementById("gym-picker");
+  const isGym=selectedType==="vsGym", isPvP=selectedType==="vsPlayer";
+  if(gp)gp.style.display=isGym?"block":"none";
+  if(pb)pb.style.display=isPvP?"block":"none";
+  if(pvp)pvp.style.display=isPvP?"block":"none";
+  if(isGym){
+    bn.innerHTML=`🏆 Trainer bonus: +${BONUS_PCT_HP.gym}% HP / +${BONUS_PCT_DMG.gym}% dmg<br><span style="font-family:var(--mono);font-size:10px;color:var(--gym)">AI: greedy attacks + type-advantaged switching</span>`;
+    bn.classList.add("show");renderGymCards();
+  } else {
+    bn.classList.remove("show");
+    if(isPvP){const oppEl=document.getElementById("opp-species");buildSelect(oppEl,oppSpecies,false);document.getElementById("opp-label").textContent="Player 2's Pokémon";}
+  }
+}
+
+
+// ═══ PHASE 5 — SESSION & PERSISTENCE (window.storage API) ════════════════════
+// Storage key design:
+//   Private (shared=false): cs:{sid}:{pid}:state       — full player state
+//   Shared  (shared=true):  cs:{sid}:{pid}:summary     — public roster entry
+//                           cs:{sid}:roster             — ordered list of PIDs
+//                           cs:{sid}:rocket             — threat track 0-12
+//   Meta    (private):      cs:last                     — last {sid}:{pid}
+
+let sessionId=null,myPlayerId=null,isOnline=false,rocketLevel=0,pendingMode={type:"offline"};
+let isHost=false,approvalsOn=true,hostId=null,reqPollTimer=null,hostPollTimer=null,pendingExec={};
+
+// Key helpers
+const SK_STATE  =()=>`cs:${sessionId}:${myPlayerId}:state`;
+const SK_SUMMARY=()=>`cs:${sessionId}:${myPlayerId}:summary`;
+const SK_ROSTER =()=>`cs:${sessionId}:roster`;
+const SK_ROCKET =()=>`cs:${sessionId}:rocket`;
+const SK_LAST   ="cs:last";
+const SK_TURN  =()=>`cs:${sessionId}:turn`;
+const SK_GYMS  =()=>`cs:${sessionId}:gyms`;
+const SK_PVP   =()=>`cs:${sessionId}:pvp`;
+let pendingCollision=null, pvpTarget=null, processedPvp=new Set();
+let duelRole=null, remoteDuel=false, liveDuel=false, duelInputSeq=0, lastAppliedInputSeq=-1, duelTimer=null, duelWatchdog=null, lastDuelUpdate=0;
+function pvpEligible(){ return isOnline && rosterCache.length>1 && turnNum > 3*Math.max(1,rosterCache.length); }
+function rivalOnCell(cellId){ return rosterCache.find(e=>e.pid!==myPlayerId && e.cell===cellId && !e.eliminated); }
+function arriveAtCell(cell){
+  if(cell&&pvpEligible()){ const rival=rivalOnCell(cell.id); if(rival){ launchLivePvP({pid:rival.pid,name:rival.playerName||"Rival",species:rival.partySpecies||[]}); return; } }
+  resolveCell(cell,true);
+}
+function acceptPvP(){ const col=pendingCollision; pendingCollision=null; if(col)launchPvP(col); }
+function declinePvP(){ pendingCollision=null; resolveCell(CELLS[playerCell],true); }
+function launchPvP(col){
+  const team=(col.species&&col.species.length)?col.species.slice():["Rattata"];
+  selectedType="vsPlayer"; oppParty=team; oppSpecies=team[0]; p2Name=col.name; selectedGym=null;
+  pvpTarget=col.pid; nextStakes={win:150,lose:150}; battleReturnTo="board";
+  startBattle(); navigate("battle");
+}
+async function queuePvp(target,money,skip){
+  if(!isOnline)return;
+  const raw=await storageGet(SK_PVP(),true); let arr=raw?safeParse(raw,[]):[];
+  arr=arr.filter(e=>Date.now()-(e.ts||0)<600000); // prune stale (>10min)
+  arr.push({id:myPlayerId+"-"+Date.now().toString(36),target,money,skip:skip||0,from:playerName,ts:Date.now()});
+  await storageSet(SK_PVP(),JSON.stringify(arr),true);
+}
+async function processPvpQueue(){
+  if(!isOnline)return;
+  const raw=await storageGet(SK_PVP(),true); if(!raw)return;
+  let arr=safeParse(raw,[]); let changed=false;
+  arr.forEach(e=>{
+    if(e.target===myPlayerId && !processedPvp.has(e.id)){
+      processedPvp.add(e.id);
+      if(e.money)addMoney(e.money);
+      if(e.skip)skipTurns+=e.skip;
+      toastMsg(`${e.from} battled you: ${e.money>0?"+":"\u2212"}$${Math.abs(e.money)}${e.skip?` \u00b7 skip ${e.skip}`:""}`);
+      e._done=true; changed=true;
+    }
+  });
+  if(changed){ arr=arr.filter(e=>!e._done); await storageSet(SK_PVP(),JSON.stringify(arr),true); saveState(); }
+}
+
+// ═══ LIVE PvP DUEL (real-time, host-authoritative on the aggressor) ══════════
+const SK_DUEL =()=>`cs:${sessionId}:duel`;
+const SK_DINPUT=()=>`cs:${sessionId}:duelinput`;
+function launchLivePvP(col){
+  duelRole="aggressor"; liveDuel=true; lastAppliedInputSeq=-1;
+  const team=(col.species&&col.species.length)?col.species.slice():["Rattata"];
+  selectedType="vsPlayer"; oppParty=team; oppSpecies=team[0]; p2Name=col.name||"Rival"; selectedGym=null;
+  pvpTarget=col.pid; nextStakes={win:150,lose:150}; battleReturnTo="board";
+  startBattle(); broadcastDuel();
+}
+function serializeDuel(){
+  if(!battle)return null;
+  const pack=(party,active)=>({active,mons:party.map(p=>({sp:p.species,hp:p.hp,maxHP:p.maxHP,energy:p.energy}))});
+  return JSON.stringify({
+    status: battle.over?"over":"active",
+    aggressor: myPlayerId, defender: pvpTarget, aggName: playerName, defName: battle.p2Name,
+    turn: battle.turn, awaitingSwitch: !!battle.awaitingSwitch, over: !!battle.over, winner: battle._winner||null,
+    player: pack(battle.playerParty,battle.activePartyIdx),
+    opp: pack(battle.oppParty,battle.oppActiveIdx),
+    log: battle.log.slice(-40)
+  });
+}
+function broadcastDuel(){
+  if(duelRole!=="aggressor"||!fdb||!sessionId)return;
+  const s=serializeDuel(); if(s)storageSet(SK_DUEL(),s,true);
+  clearTimeout(duelTimer);
+  if(battle&&!battle.over&&battle.turn==="opponent"){ // 45s clock on the defender
+    duelTimer=setTimeout(()=>{ if(battle&&!battle.over&&battle.turn==="opponent"){ addLog(`${battle.p2Name} ran out of time — forfeits!`,"ko"); battle._winner="player"; computeResult("player"); renderBattle(); setTimeout(()=>navigate("result"),1100);} },45000);
+  }
+}
+function applyDefenderInput(inp){
+  if(!battle||battle.over||duelRole!=="aggressor"||battle.turn!=="opponent")return;
+  if(inp.type==="move")useMove("opponent",inp.idx);
+  else if(inp.type==="skip")skipTurn("opponent");
+  else if(inp.type==="switch")performOppSwitch(inp.idx,false);
+}
+// ----- defender (thin client) -----
+function buildMirrorBattle(d){
+  const mk=(side)=>side.mons.map(m=>{const p=makePokemon(m.sp,"player");p.hp=m.hp;p.maxHP=m.maxHP;p.energy=m.energy;return p;});
+  const myParty=mk(d.opp), theirParty=mk(d.player);
+  battle={type:"vsPlayer",cfg:BATTLE_CFG.vsPlayer,
+    playerParty:myParty,activePartyIdx:d.opp.active,player:myParty[d.opp.active],
+    oppParty:theirParty,oppActiveIdx:d.player.active,opp:theirParty[d.player.active],
+    turn:(d.turn==="opponent"?"player":"opponent"), // flip to defender's perspective
+    awaitingSwitch:false, over:!!d.over, log:(d.log||[]).slice(), p2Name:d.aggName||"Rival",
+    currentOppPresent:new Set([d.opp.active]), xpAccumulated:0, turnCount:0, stakes:null, gymKey:null, _winner:d.winner||null};
+}
+function renderDuelLog(d){ const el=document.getElementById("battle-log"); if(el){ el.innerHTML=(d.log||[]).map(x=>`<div class="${x.cls||''}">${x.msg}</div>`).join(""); el.scrollTop=el.scrollHeight; } }
+function enterRemoteDuel(d){
+  remoteDuel=true; duelRole="defender"; liveDuel=true; showSwitchPanel=false; lastDuelUpdate=Date.now();
+  buildMirrorBattle(d); navigate("battle"); renderBattle(); renderDuelLog(d);
+  clearInterval(duelWatchdog);
+  duelWatchdog=setInterval(()=>{ if(remoteDuel&&Date.now()-lastDuelUpdate>90000){ toastMsg("Duel lost connection — returning to board."); finishRemoteDuel(null,true);} },5000);
+}
+function applyRemoteDuel(d){ lastDuelUpdate=Date.now(); buildMirrorBattle(d); renderBattle(); renderDuelLog(d); }
+function finishRemoteDuel(d,aborted){
+  clearInterval(duelWatchdog);
+  if(!aborted&&d){
+    const PHM=1+(BONUS_PCT_HP.player||0)/100;
+    (d.opp&&d.opp.mons||[]).forEach((m,i)=>{ if(playerTeam[i])playerTeam[i].currentHP=Math.min(playerTeam[i].maxHP,Math.round(m.hp/PHM)); });
+    if(d.winner==="player"){ addMoney(-150); skipTurns+=2; toastMsg(`Lost the duel vs ${d.aggName}: \u2212$150, skip 2 turns.`); }
+    else { addMoney(150); toastMsg(`Won the duel vs ${d.aggName}: +$150!`); }
+  }
+  remoteDuel=false; duelRole=null; liveDuel=false; battle=null; saveState(); navigate("board");
+}
+function sendDuelInput(obj){
+  if(!fdb||!sessionId)return;
+  obj.seq=(++duelInputSeq);
+  storageSet(SK_DINPUT(),JSON.stringify(obj),true);
+  if(battle){ battle.turn="opponent"; renderBattle(); } // optimistic lock until aggressor responds
+}
+function handleDuelSnapshot(d){
+  if(!d)return;
+  if(d.defender===myPlayerId){
+    if(d.status==="active"){ if(!remoteDuel)enterRemoteDuel(d); else applyRemoteDuel(d); }
+    else if(d.status==="over"&&remoteDuel){ finishRemoteDuel(d,false); }
+  }
+}
+function clearDuelOnExit(){
+  if(duelRole==="aggressor"&&fdb&&sessionId){ storageSet(SK_DUEL(),JSON.stringify({status:"idle"}),true); storageSet(SK_DINPUT(),"",true); }
+  duelRole=null; remoteDuel=false; liveDuel=false; pvpTarget=null; clearTimeout(duelTimer); clearInterval(duelWatchdog);
+}
+
+let currentTurnPid=null, turnNum=1, turnTs=0, turnPollTimer=null, boardTicker=null, rosterCache=[], movedThisTurn=false;
+function isMyTurn(){ return !isOnline || currentTurnPid===null || currentTurnPid===myPlayerId; }
+function turnOrder(){ // roster order, fallback to just me
+  const ids=rosterCache.map(e=>e.pid);
+  return ids.length?ids:[myPlayerId];
+}
+async function initTurnIfHost(){
+  if(!isOnline||!isHost)return;
+  const raw=await storageGet(SK_TURN(),true);
+  if(!raw){ await storageSet(SK_TURN(),JSON.stringify({pid:myPlayerId,n:1,ts:Date.now()}),true); }
+}
+async function loadTurn(){
+  if(!isOnline){currentTurnPid=myPlayerId;return;}
+  const raw=await storageGet(SK_TURN(),true);
+  if(raw){try{const t=JSON.parse(raw);currentTurnPid=t.pid;turnNum=t.n||1;turnTs=t.ts||Date.now();}catch(e){}}
+}
+async function boardAdvanceTurn(){
+  if(!isOnline){return;}
+  const order=turnOrder();
+  let idx=order.indexOf(currentTurnPid); if(idx<0)idx=0;
+  // find next non-eliminated player
+  let next=idx;
+  for(let step=0;step<order.length;step++){
+    next=(next+1)%order.length;
+    const e=rosterCache.find(x=>x.pid===order[next]);
+    if(!e||!e.eliminated)break;
+  }
+  const n=turnNum+1;
+  currentTurnPid=order[next]; turnNum=n;
+  turnTs=Date.now();
+  await storageSet(SK_TURN(),JSON.stringify({pid:order[next],n,ts:turnTs}),true);
+  renderBoard();
+}
+function forceNextTurn(){ if(confirm("Skip the current player's turn?")) boardAdvanceTurn(); }
+function endBoardTurn(){ movedThisTurn=false; if(isOnline){ boardAdvanceTurn(); } else { renderBoard(); } }
+let sessionRef=null, sessionCb=null;
+function startTurnPoll(){
+  stopTurnPoll();
+  if(!isOnline||!fdb||!sessionId)return;
+  sessionRef=fdb.ref("cs/"+sessionId);
+  sessionCb=sessionRef.on("value", snap=>{ applySessionSnapshot(snap.val()||{}); }); // pushes instantly on any change
+}
+function stopTurnPoll(){ if(sessionRef&&sessionCb){ try{sessionRef.off("value",sessionCb);}catch(e){} } sessionRef=null; sessionCb=null; }
+function applySessionSnapshot(data){
+  try{ if(data.turn){const t=JSON.parse(data.turn);currentTurnPid=t.pid;turnNum=t.n||1;turnTs=t.ts||Date.now();} }catch(e){}
+  let ids=[]; try{ ids=data.roster?JSON.parse(data.roster):[]; }catch(e){}
+  rosterCache=ids.map(pid=>{ const node=data[pid]; if(!node||!node.summary)return null; try{return {pid,...JSON.parse(node.summary)};}catch(e){return null;} }).filter(Boolean);
+  renderRoster(rosterCache);
+  try{ if(data.gyms){gymBeaten={...gymBeaten,...JSON.parse(data.gyms)};} }catch(e){}
+  try{ if(data.rocket!=null){rocketLevel=Math.max(0,Math.min(12,parseInt(data.rocket)||0));renderRocketTrack();} }catch(e){}
+  if(data.duel)handleDuelSnapshot(safeParse(data.duel,null));
+  if(data.duelinput&&duelRole==="aggressor"){ const inp=safeParse(data.duelinput,null); if(inp&&inp.seq!==lastAppliedInputSeq){ lastAppliedInputSeq=inp.seq; applyDefenderInput(inp); } }
+  if(currentTurnPid!==myPlayerId)movedThisTurn=false;
+  processPvpQueue();
+  maybeAutoSkip();
+  if(document.getElementById("screen-board").classList.contains("active"))renderBoard();
+}
+function startBoardTicker(){ stopBoardTicker(); if(!isOnline)return; boardTicker=setInterval(()=>{ if(!isMyTurn())renderBoardStatus(); },1000); }
+function stopBoardTicker(){ if(boardTicker){clearInterval(boardTicker);boardTicker=null;} }
+let autoSkipping=false;
+async function maybeAutoSkip(){
+  // When it's my turn but I owe skip-turns (from a loss), auto-pass.
+  if(!isOnline||autoSkipping)return;
+  if(currentTurnPid===myPlayerId && skipTurns>0){
+    autoSkipping=true; skipTurns--; saveState();
+    toastMsg(`Turn skipped (${skipTurns} left).`);
+    setTimeout(async()=>{ await boardAdvanceTurn(); autoSkipping=false; },900);
+  }
+}
+
+
+function genId(n){return Math.random().toString(36).slice(2,2+n).toUpperCase();}
+
+// ── Serialise / deserialise ───────────────────────────────────────────────────
+function stateToJSON(){
+  return JSON.stringify({playerName,playerBadges,badgesEarned,playerTeam,playerBox,activeBattlerIdx,playerMoney,inventory,playerCell,playerAvatar,skipTurns});
+}
+function stateFromJSON(json){
+  const d=JSON.parse(json);
+  playerName=d.playerName||"Trainer";
+  playerBadges=d.playerBadges||0;
+  badgesEarned=d.badgesEarned||[];
+  playerCell=d.playerCell||"T:viridian"; playerAvatar=d.playerAvatar||"Pikachu"; skipTurns=d.skipTurns||0;
+  playerTeam=(d.playerTeam||[]);
+  playerBox=(d.playerBox||[]);
+  activeBattlerIdx=d.activeBattlerIdx||0;
+  playerMoney=(d.playerMoney!=null)?d.playerMoney:1000;
+  inventory=d.inventory||{};
+}
+function makeSummary(){
+  return JSON.stringify({playerName,playerBadges,
+    partyCost:teamCost(), money:playerMoney,
+    partySpecies:playerTeam.map(p=>p.species),
+    cell:playerCell, avatar:playerAvatar, eliminated:gameOver,
+    lastSeen:Date.now()
+  });
+}
+
+// ── Storage helpers (always wrap in try/catch) ────────────────────────────────
+function fbPath(key){ return String(key).replace(/:/g,"/"); }
+async function storageGet(key,shared=false){
+  try{ if(!fdb)return null; const snap=await fdb.ref(fbPath(key)).once("value"); return snap.exists()?snap.val():null; }catch(e){return null;}
+}
+async function storageSet(key,val,shared=false){
+  try{ if(!fdb)return false; await fdb.ref(fbPath(key)).set(val); return true; }catch(e){return false;}
+}
+
+// ── Save / Load ───────────────────────────────────────────────────────────────
+async function saveState(){
+  if(!sessionId||!myPlayerId)return;
+  await storageSet(SK_STATE(),stateToJSON());
+  if(isOnline){await storageSet(SK_SUMMARY(),makeSummary(),true);}
+  await storageSet(SK_LAST,`${sessionId}:${myPlayerId}`);
+  showToast();
+}
+async function loadMyState(){
+  if(!sessionId||!myPlayerId)return false;
+  const v=await storageGet(SK_STATE());
+  if(!v)return false;
+  try{stateFromJSON(v);return true;}catch(e){return false;}
+}
+
+// ── Roster ────────────────────────────────────────────────────────────────────
+async function registerInRoster(){
+  if(!sessionId||!myPlayerId||!isOnline)return;
+  const raw=await storageGet(SK_ROSTER(),true);
+  let ids=raw?JSON.parse(raw):[];
+  if(!ids.includes(myPlayerId))ids.push(myPlayerId);
+  await storageSet(SK_ROSTER(),JSON.stringify(ids),true);
+}
+async function loadRoster(){
+  if(!sessionId||!isOnline)return;
+  const raw=await storageGet(SK_ROSTER(),true);
+  if(!raw){renderRoster([]);return;}
+  let ids=[];try{ids=JSON.parse(raw);}catch(e){return;}
+  const entries=await Promise.all(ids.map(async pid=>{
+    const v=await storageGet(`cs:${sessionId}:${pid}:summary`,true);
+    if(!v)return null;
+    try{return{pid,...JSON.parse(v)};}catch(e){return null;}
+  }));
+  rosterCache=entries.filter(Boolean);
+  renderRoster(rosterCache);
+}
+
+// ── Rocket track ──────────────────────────────────────────────────────────────
+async function loadRocketTrack(){
+  if(!sessionId)return;
+  const v=await storageGet(SK_ROCKET(),isOnline);
+  rocketLevel=v?Math.max(0,Math.min(12,parseInt(v)||0)):0;
+  renderRocketTrack();
+}
+async function changeRocket(delta){
+  rocketLevel=Math.max(0,Math.min(12,rocketLevel+delta));
+  if(sessionId){await storageSet(SK_ROCKET(),String(rocketLevel),isOnline);}
+  renderRocketTrack();
+  if(rocketLevel>=ROCKET_CAP&&!gameOver){gameOver=true;setTimeout(()=>alert("🚀 Team Rocket's threat hit "+ROCKET_CAP+" — they win their plot. EVERYONE loses!"),300);}
+}
+const ROCKET_CAP=8;
+
+// ── Session creation / joining ────────────────────────────────────────────────
+async function getOrCreatePid(){
+  const saved=await storageGet("cs:my_pid");
+  if(saved)return saved;
+  const pid=genId(4)+Date.now().toString(36).slice(-3);
+  await storageSet("cs:my_pid",pid);
+  return pid;
+}
+
+async function startSession(mode,code,nm,sp,bg){
+  myPlayerId=await getOrCreatePid();
+  playerBadges=0; badgesEarned=[];
+  playerMoney=1000; inventory={"Poké Ball":2,"Potion":1};
+  playerName=nm;
+  playerTeam=[newInstance(sp)];
+  playerBox=[];
+  activeBattlerIdx=0;
+
+  if(mode==="offline"){
+    sessionId="LOCAL";isOnline=false;isHost=true;
+  } else if(mode==="create"){
+    if(!FIREBASE_READY){alert("Online play needs your Firebase config.\n\nOpen this file and paste your firebaseConfig near the top (see the SETUP comment), then reload. You can still Play Offline now.");return false;}
+    sessionId=genId(6);isOnline=true;hostId=myPlayerId;isHost=true;approvalsOn=true;
+    await storageSet(`cs:${sessionId}:host`,myPlayerId,true);
+    await storageSet(`cs:${sessionId}:approvals`,"1",true);
+    await registerInRoster();
+    await initTurnIfHost(); await loadGyms();
+    alert(`Session created!\n\nShare this code with your play group:\n\n  ${sessionId}\n\nYou are the HOST — others' catches, cards, heals, Mart and road actions need your approval.`);
+  } else { // join
+    if(!FIREBASE_READY){alert("Online play needs your Firebase config.\n\nOpen this file and paste your firebaseConfig near the top (see the SETUP comment), then reload. You can still Play Offline now.");return false;}
+    sessionId=code.toUpperCase();isOnline=true;
+    const exists=await storageGet(SK_ROSTER(),true);
+    if(!exists){alert(`Session "${sessionId}" not found.\nCheck the code and try again.`);sessionId=null;return false;}
+    hostId=await storageGet(`cs:${sessionId}:host`,true);
+    isHost=(hostId===myPlayerId);
+    await loadGyms();
+    const ap=await storageGet(`cs:${sessionId}:approvals`,true);
+    approvalsOn=(ap!=="0");
+    await registerInRoster();
+    await loadMyState();
+  }
+  await saveState();
+  await loadRocketTrack();
+  return true;
+}
+
+async function resumeSavedSession(){
+  const raw=await storageGet(SK_LAST);
+  if(!raw)return false;
+  const [sid,pid]=raw.split(":");
+  sessionId=sid;myPlayerId=pid;
+  isOnline=(sid!=="LOCAL");
+  if(!await loadMyState()){sessionId=null;myPlayerId=null;return false;}
+  if(isOnline){hostId=await storageGet(`cs:${sid}:host`,true);isHost=(hostId===myPlayerId);const ap=await storageGet(`cs:${sid}:approvals`,true);approvalsOn=(ap!=="0");await initTurnIfHost();await loadGyms();await loadTurn();}
+  else{isHost=true;}
+  await loadRocketTrack();
+  return true;
+}
+
+// ── Render helpers ────────────────────────────────────────────────────────────
+function renderRocketTrack(){
+  const countEl=document.getElementById("rocket-count");
+  const fillEl=document.getElementById("rocket-fill");
+  if(countEl)countEl.textContent=rocketLevel;
+  if(countEl)countEl.style.color=rocketLevel>=10?"var(--bad)":rocketLevel>=7?"var(--accent)":"var(--ink)";
+  if(fillEl){
+    fillEl.style.width=(rocketLevel/12*100)+"%";
+    fillEl.style.background=rocketLevel>=10?"var(--bad)":rocketLevel>=7?"var(--accent)":"var(--rocket)";
+  }
+}
+function renderRoster(entries){
+  const el=document.getElementById("roster-list");
+  if(!el)return;
+  if(!entries||entries.length===0){
+    el.innerHTML='<div class="roster-meta">No other trainers found.</div>';return;
+  }
+  el.innerHTML=entries.map(p=>{
+    const me=p.pid===myPlayerId;
+    const sp=(p.partySpecies||[]).slice(0,3).join(", ")||"—";
+    const stale=Date.now()-p.lastSeen>300000;
+    return`<div class="roster-row"${me?' style="border-color:var(--accent)"':''}>
+      <span style="font-size:18px">${me?"🎒":"👤"}</span>
+      <div style="flex:1">
+        <div class="roster-name">${p.playerName||"Trainer"}${me?" (You)":""}</div>
+        <div class="roster-meta">${p.playerBadges||0} badges · ${p.partyCost||0}pt · ${sp}${stale?" · inactive":""}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+function renderSessionPanel(){
+  const panel=document.getElementById("session-panel");
+  if(!panel)return;
+  if(!sessionId){panel.style.display="none";return;}
+  panel.style.display="block";
+  const cd=document.getElementById("session-code-display");
+  if(cd)cd.textContent=sessionId==="LOCAL"?"Offline":sessionId;
+  renderRocketTrack();
+  if(isOnline)loadRoster();
+  const hc=document.getElementById("host-controls");
+  if(hc){
+    hc.style.display=isHost?"block":"none";
+    const tg=document.getElementById("appr-toggle-btn");
+    if(tg){tg.textContent=approvalsOn?"ON":"OFF";tg.className="appr-toggle "+(approvalsOn?"on":"off");}
+    if(isHost)startHostPoll();else stopHostPoll();
+  }
+}
+function showToast(){
+  const t=document.getElementById("sync-toast");
+  if(!t)return;
+  t.style.display="inline";
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>{t.style.display="none";},2000);
+}
+
+// ── Check for saved session on landing ───────────────────────────────────────
+async function checkSavedSession(){
+  const raw=await storageGet(SK_LAST);
+  if(!raw){document.getElementById("resume-section").style.display="none";return;}
+  const [sid,pid]=raw.split(":");
+  const v=await storageGet(`cs:${sid}:${pid}:state`);
+  if(!v){document.getElementById("resume-section").style.display="none";return;}
+  try{
+    const d=JSON.parse(v);
+    document.getElementById("resume-section").style.display="block";
+    document.getElementById("resume-info").textContent=
+      `${d.playerName||"Trainer"} · ${sid==="LOCAL"?"Offline":"Session "+sid} · ${d.playerBadges||0} badge${d.playerBadges!==1?"s":""}`;
+  }catch(e){document.getElementById("resume-section").style.display="none";}
+}
+
+
+// ═══ ROUTE CARDS — playtest shuffler (physical "Route Card" deck, Gym Rush set) ══
+// Categories: trainer (NPC battle) · boon · setback · rocket · social
+// Weighted positive for the teaching mode. Mirror this list on the printed deck.
+const RC_CAT={
+  trainer:{label:"Trainer",color:"#d8642f",icon:"👊"},
+  boon:{label:"Boon",color:"#7cc15a",icon:"✨"},
+  setback:{label:"Setback",color:"#d4543e",icon:"⚠️"},
+  rocket:{label:"Team Rocket",color:"#b061d6",icon:"🚀"},
+  social:{label:"Table",color:"#6890f0",icon:"🤝"}
+};
+// ═══ ECONOMY — wallet, inventory, Mart, items ════════════════════════════════
+// ═══ PHASE 6 — HOST APPROVAL GATE ════════════════════════════════════════════
+const SK_REQUESTS=()=>`cs:${sessionId}:requests`;
+function safeParse(s,d){try{return JSON.parse(s);}catch(e){return d;}}
+function requestAction(type,label,fn){ fn(); } // Phase 7: position on the board is the gate — host approval removed
+function startRequesterPoll(id){
+  stopRequesterPoll();
+  reqPollTimer=setInterval(async()=>{
+    const raw=await storageGet(SK_REQUESTS(),true);if(!raw)return;
+    const r=safeParse(raw,[]).find(x=>x.id===id);if(!r)return;
+    if(r.status==="approved"){stopRequesterPoll();hideApprovalWait();const fn=pendingExec[id];delete pendingExec[id];if(fn)fn();}
+    else if(r.status==="denied"){stopRequesterPoll();hideApprovalWait();delete pendingExec[id];toastMsg("Host denied: "+r.label);}
+  },2000);
+}
+function stopRequesterPoll(){if(reqPollTimer){clearInterval(reqPollTimer);reqPollTimer=null;}}
+function showApprovalWait(label){
+  let m=document.getElementById("approval-modal");
+  if(!m){m=document.createElement("div");m.id="approval-modal";m.className="approval-modal";document.body.appendChild(m);}
+  m.innerHTML=`<div class="approval-box"><div class="appr-spin">⏳</div><div class="appr-title">Waiting for host</div><div class="appr-label">${label}</div><button class="btn btn-ghost btn-sm" onclick="cancelApprovalWait()">Cancel</button></div>`;
+  m.classList.add("show");
+}
+function hideApprovalWait(){const m=document.getElementById("approval-modal");if(m)m.classList.remove("show");}
+function cancelApprovalWait(){stopRequesterPoll();hideApprovalWait();}
+// Host side
+async function loadRequests(){
+  if(!sessionId||!isHost)return;
+  const raw=await storageGet(SK_REQUESTS(),true);
+  renderRequests(raw?safeParse(raw,[]).filter(r=>r.status==="pending"):[]);
+}
+async function resolveRequest(id,decision){
+  const raw=await storageGet(SK_REQUESTS(),true);if(!raw)return;
+  const arr=safeParse(raw,[]);const r=arr.find(x=>x.id===id);if(r)r.status=decision;
+  await storageSet(SK_REQUESTS(),JSON.stringify(arr),true);
+  loadRequests();
+}
+function renderRequests(pending){
+  const el=document.getElementById("requests-list");if(!el)return;
+  if(!pending||pending.length===0){el.innerHTML='<div class="roster-meta">No pending requests.</div>';return;}
+  el.innerHTML=pending.map(r=>`<div class="req-row"><div style="flex:1"><b>${r.name}</b><div class="roster-meta">${r.label}</div></div>
+    <button class="btn btn-sm" onclick="resolveRequest('${r.id}','approved')">✓</button>
+    <button class="btn btn-ghost btn-sm" onclick="resolveRequest('${r.id}','denied')">✕</button></div>`).join("");
+}
+async function setApprovals(on){
+  approvalsOn=on;
+  if(sessionId&&isOnline)await storageSet(`cs:${sessionId}:approvals`,on?"1":"0",true);
+  renderSessionPanel();
+}
+function startHostPoll(){stopHostPoll();if(!isHost||!isOnline)return;loadRequests();hostPollTimer=setInterval(loadRequests,3000);}
+function stopHostPoll(){if(hostPollTimer){clearInterval(hostPollTimer);hostPollTimer=null;}}
+
+function addMoney(d){playerMoney=Math.max(0,playerMoney+Math.round(d));renderWallet();saveState();if(playerMoney<=0&&!gameOver){gameOver=true;setTimeout(()=>alert("💸 You ran out of money — you are eliminated from the game."),300);}}
+function addItem(id,qty=1){inventory[id]=(inventory[id]||0)+qty;saveState();}
+function renderWallet(){
+  document.querySelectorAll(".wallet-amt").forEach(e=>e.textContent="$"+playerMoney.toLocaleString());
+}
+const MART_ITEMS=[
+  {id:"Poké Ball",price:150,desc:"For catch attempts (flavor)"},
+  {id:"Potion",price:200,desc:"Heal active 50%"},
+  {id:"Super Potion",price:500,desc:"Full heal active"},
+  {id:"Revive",price:800,desc:"Revive a fainted Pokémon to 50%"},
+  {id:"Rare Candy",price:1000,desc:"+30 XP to one Pokémon"},
+];
+function buyItem(id){
+  const it=MART_ITEMS.find(m=>m.id===id);if(!it)return;
+  if(playerMoney<it.price){toastMsg("Not enough money.");return;}
+  addMoney(-it.price);addItem(id,1);renderMart();toastMsg(`Bought ${id}.`);
+}
+function useItem(id){
+  // Apply to the active battler (Revive needs a fainted target → pick first fainted)
+  if(!(inventory[id]>0))return;
+  let target=playerTeam[activeBattlerIdx];
+  if(id==="Revive"){
+    target=playerTeam.find(p=>p.currentHP<=0)||playerBox.find(p=>p.currentHP<=0);
+    if(!target){toastMsg("No fainted Pokémon to revive.");return;}
+    target.currentHP=Math.round(target.maxHP*0.5);
+  } else if(id==="Potion"){
+    if(!target)return;target.currentHP=Math.min(target.maxHP,target.currentHP+Math.round(target.maxHP*0.5));
+  } else if(id==="Super Potion"){
+    if(!target)return;target.currentHP=target.maxHP;
+  } else if(id==="Rare Candy"){
+    if(!target)return;target.xp=(target.xp||0)+30;
+  } else { toastMsg("Poké Balls are used during catches."); return; }
+  inventory[id]--;if(inventory[id]<=0)delete inventory[id];
+  saveState();renderTeam();renderItems();toastMsg(`Used ${id} on ${target.species}.`);
+}
+function renderMart(){
+  document.getElementById("mart-money").textContent="$"+playerMoney.toLocaleString();
+  document.getElementById("mart-list").innerHTML=MART_ITEMS.map(m=>`
+    <div class="mart-row">
+      <div style="flex:1"><div class="mart-name">${m.id}</div><div class="mart-desc">${m.desc}</div></div>
+      <div class="mart-own">×${inventory[m.id]||0}</div>
+      <button class="btn btn-sm" onclick="requestAction('mart','Buy ${m.id}',()=>buyItem('${m.id}'))" ${playerMoney<m.price?'disabled':''}>$${m.price}</button>
+    </div>`).join("");
+}
+function renderItems(){
+  const el=document.getElementById("inv-list");if(!el)return;
+  const owned=Object.keys(inventory).filter(k=>inventory[k]>0);
+  if(owned.length===0){el.innerHTML='<span class="inv-empty">No items yet — visit the Mart.</span>';return;}
+  el.innerHTML=owned.map(id=>`<span class="inv-chip">${id} ×${inventory[id]} <button onclick="requestAction('item','Use ${id}',()=>useItem('${id}'))">use</button></span>`).join("");
+}
+function toastMsg(m){
+  let t=document.getElementById("global-toast");
+  if(!t){t=document.createElement("div");t.id="global-toast";t.className="global-toast";document.body.appendChild(t);}
+  t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2200);
+}
+
+// ═══ ROUTE CONTEXT — toggle shared by Route Cards + Encounter Generator ═══════
+const ROUTE_META={1:"Forest",2:"Riverside",3:"Powerline",4:"Hills",5:"Coast",6:"Mtn Pass"};
+const ENCOUNTER_POOLS={
+  1:["Caterpie","Weedle","Pidgey","Oddish","Rattata"],
+  2:["Poliwag","Psyduck","Sandshrew","Diglett","Mankey"],
+  3:["Magnemite","Voltorb","Geodude","Machop","Ekans"],
+  4:["Spearow","Jigglypuff","Meowth","Mankey","Clefairy"],
+  5:["Krabby","Tentacool","Staryu","Shellder","Horsea"],
+  6:["Geodude","Zubat","Onix","Machop","Sandshrew"],
+};
+function renderRouteToggle(containerId,onPick){
+  const el=document.getElementById(containerId);if(!el)return;
+  el.innerHTML=[1,2,3,4,5,6].map(r=>`<button class="route-pill${r===selectedRoute?' sel':''}" onclick="setRoute(${r},'${onPick}')">${r}<span>${ROUTE_META[r]}</span></button>`).join("");
+}
+function setRoute(r,cb){selectedRoute=r;if(cb==="rc"){updateRcInfo();}else{renderRouteToggle("enc-route-toggle","enc");renderEncounter(null);}}
+
+// ═══ WILD ENCOUNTER GENERATOR — weighted by inverse point cost ════════════════
+let lastEncounter=null;
+function generateEncounter(){
+  const pool=ENCOUNTER_POOLS[selectedRoute];
+  // weight: commons (low cost) frequent, rares scarce → weight = 7 - cost (min 1)
+  const weighted=[];
+  pool.forEach(sp=>{const w=Math.max(1,7-getPC(sp));for(let i=0;i<w;i++)weighted.push(sp);});
+  const sp=weighted[Math.floor(Math.random()*weighted.length)];
+  lastEncounter=sp;renderEncounter(sp);
+}
+function renderEncounter(sp){
+  const el=document.getElementById("enc-card");if(!el)return;
+  const a0=document.getElementById("enc-action");
+  if(!sp){el.innerHTML='<div class="rc-icon">🌿</div><div class="rc-name">Wild Encounter</div><div class="rc-empty">Pick a route, then Generate.</div>';if(a0)a0.innerHTML="";return;}
+  const d=DEX.find(x=>x.name===sp);const cost=getPC(sp);
+  el.classList.remove("drawn");void el.offsetWidth;el.classList.add("drawn");
+  el.innerHTML=`
+    <div class="rc-cat" style="color:var(--t-${d.type});background:var(--t-${d.type})22">${d.type} · ${cost}pt</div>
+    <div id="enc-sprite"></div>
+    <div class="rc-name">${sp}</div>
+    <div class="rc-flavor">A wild ${sp} appeared on ${ROUTE_META[selectedRoute]}!</div>
+    <div class="rc-effect">Win → +$50 · Lose → −$20 · weaken to ≤30% HP to catch.</div>`;
+  renderSprite(document.getElementById("enc-sprite"),sp,64);
+  if(a0)a0.innerHTML='<button class="btn" style="width:100%" onclick="launchEncounterBattle()">⚔ Battle &amp; Catch →</button>';
+}
+function launchEncounterBattle(){
+  if(!lastEncounter)return;
+  selectedType="vsWild";oppSpecies=lastEncounter;oppParty=[lastEncounter];rocketTier="grunt";selectedGym=null;
+  nextStakes={win:50,lose:20};
+  startBattle();
+}
+
+// ═══ ROUTE CARDS — standard deck (~15) + per-route customs (3 each) ═══════════
+const RC_STANDARD=[
+  {cat:"trainer",name:"Bug Catcher",flavor:"A kid leaps from the tall grass!",effect:"Win +$200 · Lose −$100",battle:{sp:"Weedle",type:"vsGym",win:200,lose:100}},
+  {cat:"trainer",name:"Hiker",flavor:"A burly Hiker blocks the trail.",effect:"Win +$300 · Lose −$150",battle:{sp:"Geodude",type:"vsGym",win:300,lose:150}},
+  {cat:"trainer",name:"Bird Keeper",flavor:"A Spearow dives from above!",effect:"Win +$200 · Lose −$100",battle:{sp:"Spearow",type:"vsGym",win:200,lose:100}},
+  {cat:"trainer",name:"Fisherman",flavor:"\"You there — let's battle!\"",effect:"Win +$250 · Lose −$120",battle:{sp:"Poliwag",type:"vsGym",win:250,lose:120}},
+  {cat:"boon",name:"Item Ball",flavor:"Something glints in the grass.",effect:"Gain a Potion.",item:"Potion"},
+  {cat:"boon",name:"Poké Ball Pack",flavor:"A vendor hands you spares.",effect:"Gain 2 Poké Balls.",item:"Poké Ball",qty:2},
+  {cat:"boon",name:"Berry Tree",flavor:"Ripe berries hang low.",effect:"Heal active 50%.",heal:0.5},
+  {cat:"boon",name:"Kind Stranger",flavor:"\"You look like you could use this.\"",effect:"Gain $200.",money:200},
+  {cat:"boon",name:"Hidden Shortcut",flavor:"A hidden path cuts through!",effect:"+2 movement this turn (board)."},
+  {cat:"boon",name:"Old Rod",flavor:"An angler lends you a rod.",effect:"A free Magikarp joins your Box.",box:"Magikarp"},
+  {cat:"setback",name:"Tall-Grass Maze",flavor:"You lose your bearings.",effect:"−1 movement next turn (board)."},
+  {cat:"setback",name:"Pickpocket Mankey",flavor:"It snatches your bag and bolts!",effect:"Lose $150.",money:-150},
+  {cat:"rocket",name:"Grunt Ambush",flavor:"\"Prepare for trouble!\"",effect:"Win +$400 & Threat −1 · Lose −$200",battle:{sp:"Ekans",type:"vsRocket",win:400,lose:200,threatWin:-1}},
+  {cat:"rocket",name:"Rocket Patrol",flavor:"Grunts comb the route in force.",effect:"Team Rocket Threat +1.",rocket:1},
+  {cat:"rocket",name:"Intercepted Plans",flavor:"You snatch a dropped memo.",effect:"Threat −1 & gain $100.",rocket:-1,money:100},
+  {cat:"social",name:"Trade Caravan",flavor:"A trading caravan rolls through.",effect:"Trade one boxed Pokémon with any player (board)."},
+  {cat:"social",name:"Town Festival",flavor:"Music and lanterns fill the square.",effect:"Heal active 50% (all players, board).",heal:0.5},
+];
+const RC_ROUTE={
+  1:[{cat:"trainer",name:"Caterpie Swarm",flavor:"The grass churns with bug types!",effect:"Win +$150 · Lose −$50",battle:{sp:"Caterpie",type:"vsGym",win:150,lose:50}},
+     {cat:"boon",name:"Berry Grove",flavor:"A grove heavy with fruit.",effect:"Heal active 50% & gain $50.",heal:0.5,money:50},
+     {cat:"boon",name:"Lost Youngster",flavor:"You help a kid find the path.",effect:"Active gains +20 XP.",xp:20}],
+  2:[{cat:"setback",name:"Flooded Path",flavor:"The river has burst its banks.",effect:"Lose remaining movement (board)."},
+     {cat:"boon",name:"Fisherman's Gift",flavor:"\"Caught a spare — take it!\"",effect:"A Magikarp joins your Box & gain $50.",box:"Magikarp",money:50},
+     {cat:"boon",name:"Water's Bounty",flavor:"Coins glint in the shallows.",effect:"Gain $100.",money:100}],
+  3:[{cat:"setback",name:"Power Surge",flavor:"The lines crackle dangerously.",effect:"Lose remaining movement (board)."},
+     {cat:"boon",name:"Abandoned Generator",flavor:"A crate left behind.",effect:"Gain a Super Potion.",item:"Super Potion"},
+     {cat:"trainer",name:"Voltorb Ambush",flavor:"It was disguised as an item ball!",effect:"Win +$300 · Lose −$150",battle:{sp:"Voltorb",type:"vsGym",win:300,lose:150}}],
+  4:[{cat:"setback",name:"Rockslide",flavor:"Rubble tumbles across the trail!",effect:"Lose remaining movement (board)."},
+     {cat:"boon",name:"Mountain Vista",flavor:"A breathtaking overlook.",effect:"Heal active 50%.",heal:0.5},
+     {cat:"trainer",name:"Mankey Trio",flavor:"Wild Mankey pick a fight!",effect:"Win +$300 · Lose −$150",battle:{sp:"Mankey",type:"vsGym",win:300,lose:150}}],
+  5:[{cat:"setback",name:"High Tide",flavor:"The path floods at high tide.",effect:"Lose remaining movement (board)."},
+     {cat:"boon",name:"Beachcomber's Find",flavor:"Treasure in the sand.",effect:"Gain $150.",money:150},
+     {cat:"trainer",name:"Tentacool Bloom",flavor:"A bloom of jellyfish blocks the way!",effect:"Win +$250 · Lose −$120",battle:{sp:"Tentacool",type:"vsGym",win:250,lose:120}}],
+  6:[{cat:"setback",name:"Cave-In",flavor:"Rocks block the tunnel!",effect:"Lose remaining movement (board)."},
+     {cat:"boon",name:"Hidden Fossil",flavor:"A glittering find in the rock.",effect:"Gain a Rare Candy & $100.",item:"Rare Candy",money:100},
+     {cat:"trainer",name:"Onix Ambush",flavor:"A huge Onix rears up!",effect:"Win +$450 · Lose −$200",battle:{sp:"Onix",type:"vsGym",win:450,lose:200}}],
+};
+let rcDecks={},rcCurrent=null; // one persistent shuffled deck per route
+function rcDrawForRoute(route){
+  let d=rcDecks[route];
+  if(!d||d.pos>=d.deck.length){ // first use, or whole route deck taken → reshuffle in backend
+    const pool=RC_STANDARD.concat(RC_ROUTE[route]||[]);
+    const deck=pool.slice();
+    for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+    d={deck,pos:0}; rcDecks[route]=d;
+  }
+  rcCurrent=d.deck[d.pos]; d.pos++; return rcCurrent;
+}
+function updateRcInfo(){
+  const el=document.getElementById("rc-deckinfo"); const d=rcDecks[selectedRoute];
+  if(el)el.textContent=d?`${d.deck.length-d.pos} of ${d.deck.length} left · Route ${selectedRoute} (${ROUTE_META[selectedRoute]})`:`Route ${selectedRoute} (${ROUTE_META[selectedRoute]})`;
+}
+function applyCardEffects(card){
+  let msg=[];
+  if(card.money){addMoney(card.money);msg.push((card.money>0?"+":"")+"$"+card.money);}
+  if(card.rocket){changeRocket(card.rocket);msg.push("Threat "+(card.rocket>0?"+":"")+card.rocket);}
+  if(card.item){addItem(card.item,card.qty||1);msg.push(`+${card.qty||1} ${card.item}`);}
+  if(card.xp){const t=playerTeam[activeBattlerIdx];if(t){t.xp=(t.xp||0)+card.xp;msg.push(`+${card.xp} XP`);}}
+  if(card.heal){const t=playerTeam[activeBattlerIdx];if(t){t.currentHP=Math.min(t.maxHP,t.currentHP+Math.round(t.maxHP*card.heal));msg.push("healed");}}
+  if(card.box){const inst=newInstance(card.box);playerBox.push(inst);msg.push(`${card.box} → Box`);}
+  saveState();
+  toastMsg(msg.length?("Applied: "+msg.join(" · ")):"Resolved.");
+  navigate("board");
+}
+function launchCardBattle(card){
+  const b=card.battle;
+  // Rocket battles draw a grunt scaled to the current Threat level
+  const sp=(b.type==="vsRocket")?rocketGruntForThreat():b.sp;
+  selectedType=b.type;oppSpecies=sp;oppParty=[sp];rocketTier="grunt";
+  p2Name=card.name; selectedGym=null;
+  nextStakes={win:b.win,lose:b.lose};
+  nextThreat=b.threatWin||0;
+  startBattle();
+}
+function renderRouteCard(card){
+  const el=document.getElementById("rc-card");if(!el)return;
+  const btnArea=document.getElementById("rc-action");
+  if(!card){el.innerHTML='<div class="rc-icon">🎴</div><div class="rc-name">Route Cards</div><div class="rc-empty">Pick a route, then Draw.</div>';if(btnArea)btnArea.innerHTML="";return;}
+  rcCurrent=card; // current card; buttons act on it (avoids embedding JSON with quotes/apostrophes)
+  const cat=RC_CAT[card.cat];
+  el.classList.remove("drawn");void el.offsetWidth;el.classList.add("drawn");
+  el.innerHTML=`
+    <div class="rc-cat" style="color:${cat.color};background:${cat.color}1f">${cat.icon} ${cat.label}</div>
+    <div class="rc-icon">${cat.icon}</div>
+    <div class="rc-name">${card.name}</div>
+    <div class="rc-flavor">${card.flavor}</div>
+    <div class="rc-effect">${card.effect}</div>`;
+  if(btnArea){
+    if(card.battle){btnArea.innerHTML=`<button class="btn" style="width:100%" onclick="launchCardBattle(rcCurrent)">⚔ Start Battle →</button>`;}
+    else{btnArea.innerHTML=`<button class="btn" style="width:100%" onclick="applyCardEffects(rcCurrent)">✓ Resolve</button>`;}
+  }
+}
+
+
+// ═══ DIGITAL BOARD (Phase 7a) ════════════════════════════════════════════════
+const TOWNS={
+  viridian:{x:320,y:300,name:"Viridian",sub:"Center + Mart",kind:"start"},
+  pewter:{x:320,y:70,name:"Pewter",sub:"Rock Gym",kind:"gym",gym:"pewter"},
+  cerulean:{x:545,y:505,name:"Cerulean",sub:"Water Gym",kind:"gym",gym:"cerulean"},
+  vermilion:{x:110,y:505,name:"Vermilion",sub:"Electric Gym",kind:"gym",gym:"vermilion"},
+  hideout:{x:70,y:575,name:"Rocket Hideout",sub:"Grunts",kind:"hideout"},
+};
+const BOARD_ROUTES=[
+  {id:1,a:"viridian",b:"pewter",spaces:["e","q"]},
+  {id:2,a:"viridian",b:"cerulean",spaces:["e","q","m"]},
+  {id:3,a:"viridian",b:"vermilion",spaces:["e","t","q","e"]},
+  {id:4,a:"pewter",b:"cerulean",spaces:["e","q","i"]},
+  {id:5,a:"cerulean",b:"vermilion",spaces:["m","e","q"]},
+  {id:6,a:"pewter",b:"vermilion",spaces:["e","i","t","q"]},
+  {id:0,a:"vermilion",b:"hideout",spaces:["g"]},
+];
+const SPACE_STYLE={
+  e:{c:"var(--good)",icon:"🌿",label:"Wild encounter"},
+  q:{c:"var(--accent)",icon:"❓",label:"Route Card"},
+  i:{c:"var(--t-Water)",icon:"🎁",label:"Item"},
+  t:{c:"var(--accent2)",icon:"💪",label:"Training"},
+  m:{c:"#c9952b",icon:"💰",label:"Find money"},
+  g:{c:"var(--rocket)",icon:"🚀",label:"Rocket grunt"},
+};
+const AVATARS=["Pikachu","Eevee","Meowth","Jigglypuff","Snorlax","Gengar","Charmander","Bulbasaur","Squirtle","Psyduck","Machop","Clefairy"];
+
+let CELLS={}, ADJ={}, playerCell="T:viridian", playerAvatar="Pikachu", boardTurn=0, walking=false, battleReturnTo="team";
+function buildBoard(){
+  CELLS={}; ADJ={};
+  for(const id in TOWNS){CELLS["T:"+id]={...TOWNS[id],id:"T:"+id,type:"town",town:id};ADJ["T:"+id]=[];}
+  BOARD_ROUTES.forEach(r=>{
+    const A=TOWNS[r.a],B=TOWNS[r.b],N=r.spaces.length; let prev="T:"+r.a;
+    r.spaces.forEach((sp,i)=>{
+      const f=(i+1)/(N+1), cid=`R${r.id}:${i}`;
+      CELLS[cid]={id:cid,type:"space",sp,route:r.id,x:A.x+(B.x-A.x)*f,y:A.y+(B.y-A.y)*f};
+      (ADJ[prev]=ADJ[prev]||[]).push(cid); (ADJ[cid]=ADJ[cid]||[]).push(prev); prev=cid;
+    });
+    (ADJ[prev]=ADJ[prev]||[]).push("T:"+r.b); (ADJ["T:"+r.b]=ADJ["T:"+r.b]||[]).push(prev);
+  });
+}
+function reachable(from,maxSteps){
+  const paths={[from]:[from]}, q=[from];
+  while(q.length){const cur=q.shift(); if(paths[cur].length-1>=maxSteps)continue;
+    (ADJ[cur]||[]).forEach(nb=>{ if(!(nb in paths)){paths[nb]=paths[cur].concat(nb); q.push(nb);} });}
+  delete paths[from]; return paths;
+}
+function avatarColor(sp){const d=DEX.find(p=>p.name===sp);return d?`var(--t-${d.type})`:"var(--accent)";}
+function avatarAbbr(sp){return sp.slice(0,3).toUpperCase();}
+
+let chosenStarter="Bulbasaur";
+const STARTERS=["Bulbasaur","Charmander","Squirtle"];
+function renderStarterPick(){const el=document.getElementById("starter-pick");if(!el)return;
+  el.innerHTML=STARTERS.map(s=>{const url=spriteURL(s),col=avatarColor(s),d=DEX.find(p=>p.name===s);
+    const inner=url?`<img src="${url}" style="width:46px;height:46px;image-rendering:pixelated" onerror="this.replaceWith(document.createTextNode('${s.slice(0,3).toUpperCase()}'))">`:s.slice(0,3).toUpperCase();
+    return `<button class="starter-card${s===chosenStarter?' sel':''}" onclick="pickStarter('${s}')" style="border-color:${s===chosenStarter?col:'var(--line2)'}"><span style="background:${col}">${inner}</span><b>${s}</b><i>${d.type}</i></button>`;}).join("");}
+function pickStarter(s){chosenStarter=s;renderStarterPick();}
+const NAT_DEX={Bulbasaur:1,Charmander:4,Squirtle:7,Pikachu:25,Clefairy:35,Jigglypuff:39,Meowth:52,Psyduck:54,Machop:66,Gengar:94,Eevee:133,Snorlax:143};
+function spriteURL(sp){const id=NAT_DEX[sp];return id?`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`:"";}
+const ROUTE_TINT={1:"#5a8f3c",2:"#3f74b0",3:"#c47a2f",4:"#9c8550",5:"#3f9f9a",6:"#7a6f8f",0:"#8a4fb0"};
+let boardZoom=0.64, panSetup=false;
+function applyBoardZoom(){const svg=document.getElementById("board-svg");if(svg){svg.style.width=Math.round(640*boardZoom)+"px";svg.style.height=Math.round(660*boardZoom)+"px";}const zl=document.getElementById("zoom-label");if(zl)zl.textContent=Math.round(boardZoom*100)+"%";}
+function zoomBoard(dir){boardZoom=Math.max(0.5,Math.min(1.9,boardZoom+dir*0.18));applyBoardZoom();}
+function recenterBoard(){const vp=document.getElementById("board-viewport");if(vp){vp.scrollLeft=(vp.scrollWidth-vp.clientWidth)/2;vp.scrollTop=(vp.scrollHeight-vp.clientHeight)/2;}}
+function setupPan(){const vp=document.getElementById("board-viewport");if(!vp||panSetup)return;panSetup=true;let down=false,sx,sy,sl,st;
+  vp.addEventListener("mousedown",e=>{down=true;sx=e.clientX;sy=e.clientY;sl=vp.scrollLeft;st=vp.scrollTop;});
+  window.addEventListener("mouseup",()=>down=false);
+  window.addEventListener("mousemove",e=>{if(!down)return;e.preventDefault();vp.scrollLeft=sl-(e.clientX-sx);vp.scrollTop=st-(e.clientY-sy);});
+}
+function renderBoard(){
+  if(Object.keys(CELLS).length===0)buildBoard();
+  const svg=document.getElementById("board-svg"); if(!svg)return;
+  const myTurn=isMyTurn();
+  const reach=(walking||!myTurn||movedThisTurn)?{}:reachable(playerCell,4);
+  let parts=[`<defs>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <radialGradient id="towng" cx="50%" cy="32%" r="75%"><stop offset="0%" stop-color="#3a3120"/><stop offset="100%" stop-color="#17130c"/></radialGradient>
+  </defs>`];
+  // route lines (dark casing + terrain tint)
+  BOARD_ROUTES.forEach(r=>{const A=TOWNS[r.a],B=TOWNS[r.b],tint=ROUTE_TINT[r.id]||"#4a3f2e";
+    parts.push(`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#0d0a06" stroke-width="12" stroke-linecap="round"/>`);
+    parts.push(`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${tint}" stroke-width="6" stroke-linecap="round" opacity="0.6"/>`);});
+  // space cells
+  for(const cid in CELLS){const cell=CELLS[cid]; if(cell.type!=="space")continue;
+    const st=SPACE_STYLE[cell.sp], canGo=cid in reach;
+    parts.push(`<g class="cell${canGo?" reach":""}" onclick="${canGo?`walkTo('${cid}')`:""}" style="cursor:${canGo?"pointer":"default"}">
+      <circle cx="${cell.x}" cy="${cell.y}" r="${canGo?18:14}" fill="#1c1810" stroke="${st.c}" stroke-width="${canGo?3.5:2}" ${canGo?'filter="url(#glow)"':''}/>
+      <text x="${cell.x}" y="${cell.y+5}" text-anchor="middle" font-size="${canGo?16:14}">${st.icon}</text></g>`);}
+  // towns
+  for(const id in TOWNS){const t=TOWNS[id],cid="T:"+id,canGo=cid in reach;
+    const col=t.kind==="gym"?`var(--t-${GYM_CONFIGS[t.gym].type})`:t.kind==="hideout"?"var(--rocket)":"var(--accent)";
+    parts.push(`<g class="cell${canGo?" reach":""}" onclick="${canGo?`walkTo('${cid}')`:""}" style="cursor:${canGo?"pointer":"default"}">
+      <circle cx="${t.x}" cy="${t.y}" r="30" fill="url(#towng)" stroke="${col}" stroke-width="${canGo?5:3}" ${canGo?'filter="url(#glow)"':''}/>
+      <text x="${t.x}" y="${t.y+7}" text-anchor="middle" font-size="22">${t.kind==="gym"?GYM_CONFIGS[t.gym].icon:t.kind==="hideout"?"🚀":"🏥"}</text>
+      <rect x="${t.x-48}" y="${t.y+34}" width="96" height="18" rx="9" fill="#100d07" opacity="0.85"/>
+      <text x="${t.x}" y="${t.y+47}" text-anchor="middle" font-size="12" font-weight="700" fill="${col}">${t.name}</text></g>`);}
+  // other players' tokens (from synced roster)
+  if(isOnline){ rosterCache.forEach((e,gi)=>{ if(e.pid===myPlayerId||!e.cell)return; const oc=CELLS[e.cell]; if(!oc)return;
+    const ox=oc.x+((gi%2)?16:-16), oy=oc.y-26+(gi*3);
+    parts.push(`<g opacity="0.92"><circle cx="${ox}" cy="${oy}" r="13" fill="${avatarColor(e.avatar||"Pikachu")}" stroke="#222" stroke-width="2"/><text x="${ox}" y="${oy+4}" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">${(e.avatar||"P").slice(0,3).toUpperCase()}</text></g>`);
+  }); }
+  // player token (sprite over a colored fallback disc)
+  const me=CELLS[playerCell]||CELLS["T:viridian"], url=spriteURL(playerAvatar);
+  parts.push(`<g id="board-token">
+    <circle cx="${me.x}" cy="${me.y-4}" r="18" fill="${avatarColor(playerAvatar)}" stroke="#fff" stroke-width="2.5" filter="url(#glow)"/>
+    <text x="${me.x}" y="${me.y}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${avatarAbbr(playerAvatar)}</text>
+    ${url?`<image href="${url}" x="${me.x-19}" y="${me.y-26}" width="38" height="38" style="image-rendering:pixelated"/>`:""}</g>`);
+  svg.innerHTML=parts.join("");
+  applyBoardZoom();
+  renderBoardStatus();
+}
+function renderBoardStatus(){
+  const el=document.getElementById("board-status"); if(!el)return;
+  const cell=CELLS[playerCell];
+  let where="On the road";
+  if(cell&&cell.type==="town")where=TOWNS[cell.town].name+" — "+TOWNS[cell.town].sub;
+  else if(cell)where="Route "+cell.route+" · "+SPACE_STYLE[cell.sp].label;
+  el.innerHTML=`<b>${where}</b> · 💰 $${playerMoney.toLocaleString()} · ${playerBadges}/3 badges · ⚾ ${inventory["Poké Ball"]||0}`;
+  // town action buttons
+  const act=document.getElementById("board-actions"); if(!act)return;
+  if(pendingCollision){
+    el.innerHTML=`<b>\u2694 ${pendingCollision.name} is on your space!</b> \u00b7 You moved in \u2014 first strike is yours.`;
+    act.innerHTML=`<button class="btn btn-sm" onclick="acceptPvP()">\u2694 Battle ${pendingCollision.name}</button> <button class="btn btn-ghost btn-sm" onclick="declinePvP()">Decline</button>`;
+    return;
+  }
+  let btns=[];
+  if(cell&&cell.type==="town"){
+    const t=TOWNS[cell.town];
+    if(t.kind==="start"){btns.push(`<span class="heal-note">🏥 Auto-healed here.</span>`);btns.push(`<button class="btn btn-ghost btn-sm" onclick="navigate('mart')">🛒 Mart</button>`);}
+    if(t.kind==="gym"){const g=GYM_CONFIGS[t.gym];btns.push(`<button class="btn btn-sm" onclick="boardChallengeGym('${t.gym}')">⚔ Challenge ${g.leader}</button>`);}
+    if(t.kind==="hideout"){btns.push(`<button class="btn btn-sm" onclick="boardRaidHideout()">🚀 Raid (Threat −2)</button>`);}
+  }
+  btns.push(`<button class="btn btn-ghost btn-sm" onclick="navigate('team')">👥 Team</button>`);
+  if(isMyTurn()){
+    btns.push(`<button class="btn btn-sm" onclick="endBoardTurn()">✓ End Turn</button>`);
+  } else if(isOnline){
+    const who=(rosterCache.find(e=>e.pid===currentTurnPid)||{}).playerName||"another player";
+    const remain=Math.max(0,Math.ceil((60000-(Date.now()-(turnTs||Date.now())))/1000));
+    if(remain>0){ btns=[`<span class="heal-note">⏳ Waiting for ${who}… (${remain}s)</span>`]; }
+    else { btns=[`<span class="heal-note">⏳ Waiting for ${who}…</span>`,`<button class="btn btn-sm" onclick="forceNextTurn()">⏭ Force next turn</button>`]; }
+  }
+  act.innerHTML=btns.join(" ");
+  // turn / move banner
+  const moveTag=movedThisTurn?`<span style="color:var(--accent)">● Move used — end turn</span>`:`<span style="color:var(--good)">● Move available</span>`;
+  if(isOnline){ el.innerHTML += isMyTurn()?` · ${moveTag}`:` · <span style="color:var(--ink-dim)">○ Not your turn</span>`; }
+  else { el.innerHTML += ` · ${moveTag}`; }
+}
+function boardHeal(){playerTeam.forEach(p=>p.currentHP=p.maxHP);playerBox.forEach(p=>p.currentHP=p.maxHP);saveState();toastMsg("Team fully healed!");renderBoardStatus();}
+
+// Auto-walk: animate token cell-by-cell, resolve passed ❓, resolve the final cell
+function walkTo(dest){
+  if(walking||movedThisTurn)return;
+  const paths=reachable(playerCell,4); const path=paths[dest]; if(!path)return;
+  movedThisTurn=true; // one move action per turn (up to 4 spaces); end turn to move again
+  walking=true; renderBoard();
+  let i=1;
+  const step=()=>{
+    if(i>=path.length){ walking=false; const final=CELLS[path[path.length-1]]; renderBoard(); arriveAtCell(final); return; }
+    const cid=path[i]; const cell=CELLS[cid]; playerCell=cid;
+    const tok=document.getElementById("board-token");
+    if(tok)tok.style.transform=`translate(${cell.x-(CELLS[path[i-1]].x)}px,0)`; // nudge; full re-render below
+    renderBoard();
+    // resolve pass-through ❓ (event cards fire even when passing) — but NOT the final cell here
+    if(i<path.length-1 && cell.type==="space" && cell.sp==="q"){
+      walking=true; saveState();
+      setTimeout(()=>{ resolveCell(cell,false); }, 250); // route card mid-walk; continues after resolve
+      // continuation handled by resumeWalk
+      pendingWalk={path,i:i+1}; return;
+    }
+    i++; saveState(); setTimeout(step,230);
+  };
+  step();
+}
+let pendingWalk=null;
+function resumeWalk(){
+  if(!pendingWalk){walking=false;return;}
+  const {path,i}=pendingWalk; pendingWalk=null;
+  let k=i;
+  const step=()=>{
+    if(k>=path.length){walking=false;const final=CELLS[path[path.length-1]];renderBoard();arriveAtCell(final);return;}
+    const cid=path[k];const cell=CELLS[cid];playerCell=cid;renderBoard();
+    if(k<path.length-1&&cell.type==="space"&&cell.sp==="q"){saveState();setTimeout(()=>resolveCell(cell,false),250);pendingWalk={path,i:k+1};return;}
+    k++;saveState();setTimeout(step,230);
+  };
+  step();
+}
+
+// Resolve the cell we stopped on (isStop=true) or passed (isStop=false, only ❓ reaches here)
+function resolveCell(cell,isStop){
+  if(!cell){walking=false;return;}
+  if(cell.type==="space"){
+    const sp=cell.sp;
+    if(sp==="q"){ // Route Card — fires on pass AND stop
+      selectedRoute=cell.route;
+      const card=rcDrawForRoute(cell.route);
+      navigate("routecard"); renderRouteCard(card); updateRcInfo();
+      // after the card resolves, applyCardEffects/launchCardBattle navigates onward; resume any pending walk on return to board
+      walking=false; return;
+    }
+    if(!isStop){walking=false;return;} // non-❓ only resolve on stop
+    if(sp==="e"||sp==="g"){ // forced wild / grunt battle (unskippable)
+      walking=false;
+      if(sp==="g"){ // rocket grunt
+        selectedType="vsRocket";oppSpecies=rocketGruntForThreat();oppParty=[oppSpecies];rocketTier="grunt";p2Name="Rocket Grunt";selectedGym=null;nextStakes={win:200,lose:50};nextThreat=-1;
+      } else {
+        const pool=ENCOUNTER_POOLS[cell.route]||ENCOUNTER_POOLS[1];
+        const w=[];pool.forEach(s=>{const ww=Math.max(1,7-getPC(s));for(let z=0;z<ww;z++)w.push(s);});
+        const sp2=w[Math.floor(Math.random()*w.length)];
+        selectedType="vsWild";oppSpecies=sp2;oppParty=[sp2];rocketTier="grunt";selectedGym=null;nextStakes={win:50,lose:20};
+      }
+      battleReturnTo="board"; startBattle(); navigate("battle"); return;
+    }
+    if(sp==="i"){const w=["Poké Ball","Poké Ball","Potion","Super Potion"];const it=w[Math.floor(Math.random()*w.length)];addItem(it,1);toastMsg("Found "+it+"!");}
+    if(sp==="t"){const a=playerTeam[activeBattlerIdx];if(a){a.xp=(a.xp||0)+20;toastMsg("+20 XP to "+a.species);}}
+    if(sp==="m"){addMoney(75);toastMsg("Found $75!");}
+    saveState(); walking=false; renderBoard();
+  } else {
+    // Town stop: Viridian auto-heals the whole team (only healing source besides potions)
+    if(cell.town==="viridian"){ playerTeam.forEach(p=>p.currentHP=p.maxHP); playerBox.forEach(p=>p.currentHP=p.maxHP); saveState(); toastMsg("🏥 Team fully healed at Viridian!"); }
+    walking=false; renderBoard();
+  }
+}
+
+const GYM_TIERS={
+  pewter:[["Geodude","Onix"],["Graveler","Onix"],["Golem","Onix"]],
+  cerulean:[["Staryu","Psyduck","Starmie"],["Staryu","Golduck","Starmie"],["Seaking","Golduck","Starmie"]],
+  vermilion:[["Voltorb","Magneton","Raichu"],["Electrode","Magneton","Raichu"],["Electrode","Magneton","Jolteon"]],
+};
+let gymBeaten={pewter:0,cerulean:0,vermilion:0};
+async function loadGyms(){ if(!isOnline)return; const raw=await storageGet(SK_GYMS(),true); if(raw){try{gymBeaten={...gymBeaten,...JSON.parse(raw)};}catch(e){}} }
+async function bumpGym(key){ gymBeaten[key]=(gymBeaten[key]||0)+1; if(isOnline)await storageSet(SK_GYMS(),JSON.stringify(gymBeaten),true); }
+function boardChallengeGym(key){
+  selectGym(key); selectedType="vsGym"; battleReturnTo="board";
+  const tier=Math.min(2,gymBeaten[key]||0);
+  oppParty=GYM_TIERS[key][tier].slice(); oppSpecies=oppParty[0];
+  if(tier>0)toastMsg(`${GYM_CONFIGS[key].leader} has leveled up! (Tier ${tier})`);
+  startBattle(); navigate("battle");
+}
+function boardRaidHideout(){ selectedType="vsRocket";oppSpecies=rocketGruntForThreat();oppParty=[oppSpecies];rocketTier="grunt";p2Name="Hideout Grunt";selectedGym=null;nextStakes={win:300,lose:80};nextThreat=-2;battleReturnTo="board";startBattle();navigate("battle"); }
+
+function renderAvatarPicker(){
+  const el=document.getElementById("avatar-grid"); if(!el)return;
+  el.innerHTML=AVATARS.map(a=>{const url=spriteURL(a);
+    const inner=url?`<img src="${url}" style="width:32px;height:32px;image-rendering:pixelated" onerror="this.replaceWith(document.createTextNode('${avatarAbbr(a)}'))">`:avatarAbbr(a);
+    return `<button class="avatar-btn${a===playerAvatar?" sel":""}" onclick="pickAvatar('${a}')" style="border-color:${a===playerAvatar?avatarColor(a):"var(--line2)"}"><span style="background:${avatarColor(a)}">${inner}</span>${a}</button>`;
+  }).join("");
+}
+function pickAvatar(a){playerAvatar=a;renderAvatarPicker();saveState();}
+
+function initApp(){
+
+  // Landing screen
+  document.getElementById("btn-join-session").onclick=()=>{
+    const code=document.getElementById("join-code").value.trim();
+    if(!code){alert("Enter the session code from your host.");return;}
+    pendingMode={type:"join",code};navigate("setup");
+  };
+  document.getElementById("btn-create-session").onclick=()=>{
+    pendingMode={type:"create",code:null};navigate("setup");
+  };
+  document.getElementById("btn-go-offline").onclick=()=>{
+    pendingMode={type:"offline",code:null};navigate("setup");
+  };
+  document.getElementById("btn-resume").onclick=async()=>{
+    const ok=await resumeSavedSession();
+    if(ok)navigate("team");else alert("Couldn't load saved session. Try again.");
+  };
+  document.getElementById("btn-clear-resume").onclick=async()=>{
+    if(!confirm("Clear saved progress and start fresh?"))return;
+    try{await window.storage.delete(SK_LAST);}catch(e){}
+    document.getElementById("resume-section").style.display="none";
+  };
+  // Session panel (in team manager)
+  document.getElementById("btn-sync-now").onclick=async()=>{
+    await saveState();
+    if(isOnline)await loadRoster();
+  };
+  document.getElementById("btn-rocket-inc").onclick=()=>changeRocket(1);
+  document.getElementById("btn-rocket-dec").onclick=()=>changeRocket(-1);
+  // Check for saved session on load
+  checkSavedSession();
+  document.getElementById("btn-start").onclick=async()=>{
+    const nm=document.getElementById("player-name").value.trim()||"Trainer";
+    const sp=chosenStarter;
+    if(!sp){alert("Choose a starting Pokémon.");return;}
+    const ok=await startSession(pendingMode.type,pendingMode.code||"",nm,sp,playerBadges);
+    if(ok)navigate("team");
+  };
+  // Team screen
+  // Add Pokémon screen
+  document.getElementById("btn-add-back").onclick=()=>navigate("team");
+  document.getElementById("add-species").onchange=e=>{
+    const sp=e.target.value;if(!sp){document.getElementById("add-preview").style.display="none";return;}
+    const base=DEX.find(p=>p.name===sp);if(!base)return;
+    document.getElementById("add-preview").style.display="flex";
+    renderSprite(document.getElementById("add-sprite-wrap"),sp,48);
+    document.getElementById("add-preview-info").innerHTML=`<div style="font-family:var(--disp);font-weight:700">${sp}</div><div class="poke-info">${base.type} · ${base.maxHP} HP · ${getPC(sp)}pt</div>`;
+    const note=document.getElementById("add-note"),c2=teamCost()+getPC(sp),canT=playerTeam.length<6&&c2<=getBudget(playerBadges);
+    note.textContent=canT?`Can add to team (${c2}/${getBudget(playerBadges)} pts).`:playerTeam.length>=6?"Party full — goes to box.":`Over budget — goes to box.`;
+    note.classList.add("show");
+  };
+  document.getElementById("btn-add-to-box").onclick=()=>{const sp=document.getElementById("add-species").value;if(!sp){alert("Choose a Pokémon.");return;}playerBox.push(newInstance(sp));navigate("team");};
+  document.getElementById("btn-add-to-team").onclick=()=>{const sp=document.getElementById("add-species").value;if(!sp){alert("Choose a Pokémon.");return;}const inst=newInstance(sp);const r=addToTeam(inst);if(!r.ok){alert(r.reason+"\nAdded to box.");playerBox.push(inst);}navigate("team");};
+  // Battle select
+  document.getElementById("btn-bs-back").onclick=()=>navigate("team");
+  document.querySelectorAll(".type-card").forEach(c=>{c.onclick=()=>{document.querySelectorAll(".type-card").forEach(x=>x.classList.remove("selected"));c.classList.add("selected");selectedType=c.dataset.type;updateBattleTypeUI();};});
+  buildSelect(document.getElementById("opp-species"),"Bulbasaur");oppSpecies="Bulbasaur";
+  document.getElementById("opp-species").onchange=e=>{oppSpecies=e.target.value;};
+  document.getElementById("btn-add-opp").onclick=()=>{
+    if(!oppSpecies){alert("Pick a Pokémon to add.");return;}
+    if(oppParty.length>=6){alert("Opponent party is full (max 6).");return;}
+    oppParty.push(oppSpecies);renderOppParty();
+  };
+  document.getElementById("p2-name").oninput=e=>{p2Name=e.target.value.trim()||"Rival";};
+  document.getElementById("btn-begin").onclick=()=>{if(selectedType==="vsGym"&&!selectedGym){alert("Choose a gym to challenge.");return;}if(selectedType==="vsPlayer"){if(oppParty.length===0){alert("Add at least one Pokémon.");return;}p2Name=document.getElementById("p2-name").value.trim()||"Rival";}startBattle();};
+  // Result
+
+  // Route Card decks build lazily per route
+  document.getElementById("btn-rc-back").onclick=()=>navigate("board");
+  // Mart + Wild Encounter + Road space actions (all gated for non-host)
+  document.getElementById("btn-board").onclick=()=>navigate("board");
+  document.getElementById("btn-board-team").onclick=()=>navigate("team");
+  document.getElementById("btn-board-avatar").onclick=()=>{document.getElementById("avatar-panel").style.display="block";renderAvatarPicker();};
+  document.getElementById("btn-avatar-done").onclick=()=>{document.getElementById("avatar-panel").style.display="none";renderBoard();};
+  document.getElementById("btn-mart").onclick=()=>navigate("mart");
+  document.getElementById("btn-mart-back").onclick=()=>navigate("team");
+  document.getElementById("btn-enc-back").onclick=()=>navigate("team");
+  document.getElementById("btn-enc-gen").onclick=()=>requestAction("encounter","Generate Wild Encounter",()=>generateEncounter());
+  document.getElementById("btn-home").onclick=()=>{battleReturnTo="team";navigate("board");};
+}
+
+// Opponent party chips (battle select)
+function renderOppParty(){
+  const el=document.getElementById("opp-party-list");
+  if(!el)return;
+  if(oppParty.length===0){el.innerHTML="";return;}
+  el.innerHTML=oppParty.map((sp,i)=>{
+    const type=DEX.find(p=>p.name===sp)?.type||"Normal";
+    return `<span class="badge-pill" style="color:#fff;background:var(--t-${type});border-color:var(--t-${type});cursor:pointer" onclick="removeOppParty(${i})" title="Remove">${sp} ✕</span>`;
+  }).join("");
+}
+function removeOppParty(i){oppParty.splice(i,1);renderOppParty();}
+initApp();
+</script>
+</body>
+</html>
